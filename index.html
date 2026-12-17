@@ -1,49 +1,47 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>103_PU | Gaming Creator &amp; Streamer</title>
 
-    <!-- Share preview: this is the only part of the page that works BEFORE the page
-         loads, and it decides whether the tap happens at all. -->
-    <meta name="description" content="103_PU — Gaming Creator &amp; Streamer. TikTok, YouTube, Discord và Valorant Tweaks.">
-    <meta name="theme-color" content="#0a0a0f">
-    <meta property="og:type" content="website">
-    <meta property="og:title" content="103_PU | Gaming Creator &amp; Streamer">
-    <meta property="og:description" content="Tất cả link của 103_PU: TikTok, YouTube, Discord và Valorant Tweaks.">
-    <meta property="og:image" content="./assets/avatar.jpg">
-    <meta property="og:url" content="https://103punewbio.vercel.app/">
-    <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="103_PU | Gaming Creator &amp; Streamer">
-    <meta name="twitter:description" content="Tất cả link của 103_PU: TikTok, YouTube, Discord và Valorant Tweaks.">
-    <meta name="twitter:image" content="./assets/avatar.jpg">
+    <meta name="description" content="103_PU — Gaming Creator &amp; Developer. TikTok, Portfolio, YouTube, Discord, and Valorant Tweaks.">
+    <meta name="theme-color" content="#07090e">
+    <link rel="canonical" href="https://103punewbio.vercel.app/">
+    <link rel="icon" href="./assets/avatar.jpg">
+    <link rel="apple-touch-icon" href="./assets/avatar.jpg">
 
-    <!-- Runs before any stylesheet, so a slow CDN can never delay it.
-         CSS keys every JS-gated hidden state off .js: without it the page renders fully visible. -->
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:title" content="103_PU | Gaming Creator &amp; Streamer">
+    <meta property="og:description" content="All official links for 103_PU: TikTok, Portfolio, YouTube, Discord, Valorant Tweaks, and more.">
+    <meta property="og:image" content="https://103punewbio.vercel.app/assets/avatar.jpg">
+    <meta property="og:image:width" content="1043">
+    <meta property="og:image:height" content="1043">
+    <meta property="og:image:alt" content="103_PU avatar">
+    <meta property="og:url" content="https://103punewbio.vercel.app/">
+
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="103_PU | Gaming Creator &amp; Streamer">
+    <meta name="twitter:description" content="All official links for 103_PU: TikTok, Portfolio, YouTube, Discord, Valorant Tweaks, and more.">
+    <meta name="twitter:image" content="https://103punewbio.vercel.app/assets/avatar.jpg">
+
+    <!-- Runs before any stylesheet so .js-gated hidden state never strands non-JS clients. -->
     <script>document.documentElement.classList.add('js');</script>
 
     <link rel="stylesheet" href="./css/style.css">
-    <link rel="icon" href="./assets/avatar.jpg">
+    <link rel="preload" as="image" href="./assets/avatar-256.webp" fetchpriority="high">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-
-    <!-- Third-party CSS loaded non-blocking. An external stylesheet blocks script
-         execution, so a hung CDN used to stall js/main.js and leave the page
-         permanently blurred with zero visible links. -->
-    <link rel="stylesheet" media="print" onload="this.media='all'"
-          href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;500;800&family=Space+Mono:wght@700&display=swap">
-    <link rel="stylesheet" media="print" onload="this.media='all'"
-          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <noscript>
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;500;800&family=Space+Mono:wght@700&display=swap">
-        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    </noscript>
-    
+    <link id="google-fonts-css" rel="stylesheet" media="print" onload="this.media='all'"
+          href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Space+Mono:wght@400;700&display=swap">
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Space+Mono:wght@400;700&display=swap"></noscript>
 </head>
 
 <body class="is-loading">
+
+    <a href="#main-content" class="skip-link">Skip to content</a>
 
     <div id="cinematic-intro">
         <div class="intro-bg"></div>
@@ -51,268 +49,298 @@
             <div class="intro-line line-1">WELCOME TO MY UNIVERSE</div>
             <div class="intro-line line-2">103_PU</div>
         </div>
-        <!-- The intro used to hold every link hostage for 4s with no way out.
-             It still plays, but now it is skippable and only once per session. -->
         <button type="button" id="intro-skip" class="intro-skip">SKIP &rsaquo;</button>
     </div>
 
-    <!-- Audio Toggle Floating Button -->
-    <button id="audio-toggle-btn" class="audio-toggle-btn" type="button" aria-label="Bật hoặc tắt nhạc nền" title="Bật/Tắt nhạc nền">
-        <div class="sound-wave" aria-hidden="true">
-            <span class="bar bar-1"></span>
-            <span class="bar bar-2"></span>
-            <span class="bar bar-3"></span>
-            <span class="bar bar-4"></span>
-        </div>
-        <i class="fa-solid fa-volume-xmark mute-icon" aria-hidden="true"></i>
-    </button>
-
-    <div class="bg-video" aria-hidden="true">
-        <video id="bg-video-player" autoplay muted loop playsinline preload="metadata" poster="./assets/avatar.jpg">
-            <source src="./assets/background.webm" type="video/webm">
-        </video>
-    </div>
-    <audio id="bg-audio-player" autoplay loop preload="metadata">
+    <div class="bg-video" aria-hidden="true"></div>
+    <audio id="bg-audio-player" loop preload="metadata">
         <source src="./assets/chill.mp3" type="audio/mpeg">
     </audio>
-    <div class="bg-overlay"></div>
-    <div class="bg-text-effect">103_PU</div>
-    <div class="bg-particles"></div>
-    <div class="bg-gradient"></div>
+    <div class="bg-overlay" aria-hidden="true"></div>
+    <div class="bg-text-effect" aria-hidden="true">103_PU</div>
+    <div class="bg-particles" aria-hidden="true"></div>
+    <div class="bg-gradient" aria-hidden="true"></div>
 
-    <!-- 3D Mascot Interactive WebGL Canvas -->
-    <canvas id="bg-3d-canvas" class="bg-3d-canvas" aria-hidden="true"></canvas>
+    <div class="page-layout">
+        <main id="main-content" class="main-wrapper">
+            <div class="bento-grid">
 
-    <!-- 3D Mascot Speech Bubble -->
-    <div id="mascot-speech-bubble" class="mascot-speech-bubble" aria-live="polite" role="status" aria-hidden="true">
-        <div class="bubble-header">
-            <span class="bubble-mascot-name">103_PU</span>
-            <span class="bubble-badge">STREAMER</span>
+                <div class="card card--profile js-tilt">
+                    <button id="audio-toggle-btn" class="audio-toggle-btn is-muted" type="button" aria-pressed="false" aria-label="Unmute background music" title="Unmute background music">
+                        <svg class="audio-icon audio-icon--on" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" stroke="none"></polygon>
+                            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+                        </svg>
+                        <svg class="audio-icon audio-icon--off" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" stroke="none"></polygon>
+                            <line x1="22" y1="9" x2="16" y2="15"></line>
+                            <line x1="16" y1="9" x2="22" y2="15"></line>
+                        </svg>
+                    </button>
+                    <div class="card__content">
+                        <button type="button" class="profile-img-box" aria-label="Tap 103_PU mascot">
+                            <img src="./assets/avatar-256.webp" width="85" height="85"
+                                 onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 85 85%22%3E%3Crect width=%2285%22 height=%2285%22 rx=%2242.5%22 fill=%22%23131824%22/%3E%3Ctext x=%2250%25%22 y=%2254%25%22 text-anchor=%22middle%22 dominant-baseline=%22middle%22 fill=%22%2322d3ee%22 font-family=%22sans-serif%22 font-weight=%22800%22 font-size=%2222%22%3EPU%3C/text%3E%3C/svg%3E'"
+                                 alt="103_PU" class="profile-img">
+                            <span class="status-indicator" aria-hidden="true"></span>
+                        </button>
+                        <div class="profile-info">
+                            <h1>103_PU</h1>
+                            <p class="profile-tag">Gaming Creator &amp; Streamer</p>
+                        </div>
+                    </div>
+                </div>
+
+                <h2 class="section-title title-social">
+                    <span>Social Media</span>
+                    <span class="line" aria-hidden="true"></span>
+                </h2>
+
+                <a href="https://www.tiktok.com/@103_pu_" target="_blank" rel="noopener noreferrer" class="card card--feature card--tiktok js-tilt">
+                    <div class="card__content">
+                        <div class="card__header">
+                            <span class="card__brand-icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor">
+                                    <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1v-3.5a6.37 6.37 0 0 0-.79-.05A6.34 6.34 0 0 0 3.15 15a6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.34-6.34V8.87a8.16 8.16 0 0 0 4.76 1.52v-3.4a4.85 4.85 0 0 1-1-.3Z"/>
+                                </svg>
+                            </span>
+                            <span class="card__badge">Main Channel</span>
+                        </div>
+                        <div class="card__footer-row">
+                            <div class="feature-text-group">
+                                <h3>TikTok</h3>
+                                <p>Highlights &amp; Clips</p>
+                            </div>
+                            <span class="card__arrow" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                                    <polyline points="12 5 19 12 12 19"></polyline>
+                                </svg>
+                            </span>
+                        </div>
+                    </div>
+                </a>
+
+                <a href="https://portfolio.103pu.top" target="_blank" rel="noopener noreferrer" class="card card--feature card--portfolio js-tilt">
+                    <div class="card__content">
+                        <div class="card__header">
+                            <span class="card__brand-icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                                    <polyline points="8 9 4 12 8 15"></polyline>
+                                    <polyline points="16 9 20 12 16 15"></polyline>
+                                    <line x1="13.5" y1="6.5" x2="10.5" y2="17.5"></line>
+                                </svg>
+                            </span>
+                            <span class="card__badge">Personal Site</span>
+                        </div>
+                        <div class="card__footer-row">
+                            <div class="feature-text-group">
+                                <h3>Portfolio</h3>
+                                <p>Projects &amp; Design Work</p>
+                            </div>
+                            <span class="card__arrow" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                                    <polyline points="12 5 19 12 12 19"></polyline>
+                                </svg>
+                            </span>
+                        </div>
+                    </div>
+                </a>
+
+                <a href="https://www.youtube.com/@103PU?sub_confirmation=1" target="_blank" rel="noopener noreferrer" class="card card--square card--youtube-neon js-tilt">
+                    <div class="card__content center-content">
+                        <div class="icon-wrapper" aria-hidden="true">
+                            <svg viewBox="0 0 32 32" width="44" height="44">
+                                <path fill="currentColor" d="M29.4 9.7a3.55 3.55 0 0 0-2.5-2.5C24.7 6.6 16 6.6 16 6.6s-8.7 0-10.9.6a3.55 3.55 0 0 0-2.5 2.5C2 11.9 2 16 2 16s0 4.1.6 6.3a3.55 3.55 0 0 0 2.5 2.5c2.2.6 10.9.6 10.9.6s8.7 0 10.9-.6a3.55 3.55 0 0 0 2.5-2.5c.6-2.2.6-6.3.6-6.3s0-4.1-.6-6.3Z"/>
+                                <polygon fill="#0b0e16" points="13.2,20.1 20.5,16 13.2,11.9"/>
+                            </svg>
+                        </div>
+                        <h3 class="card-title">YouTube</h3>
+                        <p class="card-sub">Watch &amp; Subscribe</p>
+                    </div>
+                </a>
+
+                <a href="https://discord.com/invite/k3yUgsYVcB" target="_blank" rel="noopener noreferrer" class="card card--square card--discord js-tilt">
+                    <div class="card__content center-content">
+                        <div class="icon-wrapper" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="44" height="44" fill="currentColor">
+                                <path d="M20.32 4.37a19.79 19.79 0 0 0-4.89-1.52.07.07 0 0 0-.08.04c-.21.38-.44.87-.61 1.25a18.27 18.27 0 0 0-5.48 0c-.17-.39-.41-.87-.62-1.25a.08.08 0 0 0-.08-.04 19.74 19.74 0 0 0-4.88 1.52.07.07 0 0 0-.03.03C.53 9.04-.32 13.58.1 18.06a.08.08 0 0 0 .03.06 19.9 19.9 0 0 0 5.99 3.03.08.08 0 0 0 .08-.03c.46-.63.87-1.3 1.23-2a.08.08 0 0 0-.04-.11 13.1 13.1 0 0 1-1.87-.89.08.08 0 0 1-.01-.13c.13-.09.25-.19.37-.29a.08.08 0 0 1 .08-.01c3.93 1.79 8.18 1.79 12.06 0a.08.08 0 0 1 .08.01c.12.1.25.2.37.29a.08.08 0 0 1-.01.13c-.6.35-1.22.65-1.87.89a.08.08 0 0 0-.04.11c.36.7.78 1.37 1.22 2a.08.08 0 0 0 .09.03 19.83 19.83 0 0 0 6-3.03.08.08 0 0 0 .03-.06c.5-5.18-.84-9.68-3.55-13.66a.06.06 0 0 0-.03-.03ZM8.02 15.33c-1.18 0-2.16-1.08-2.16-2.42 0-1.33.96-2.42 2.16-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.34-.96 2.42-2.16 2.42Zm7.97 0c-1.18 0-2.16-1.08-2.16-2.42 0-1.33.96-2.42 2.16-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.34-.95 2.42-2.16 2.42Z"/>
+                            </svg>
+                        </div>
+                        <h3 class="card-title">Discord</h3>
+                        <p class="card-sub">Join the Community</p>
+                        <div class="online-dot" aria-hidden="true"></div>
+                    </div>
+                </a>
+
+                <h2 class="section-title title-val-tools">
+                    <span>Valorant Tools</span>
+                    <span class="line" aria-hidden="true"></span>
+                </h2>
+
+                <button type="button" id="val-tweaks-card" class="card card--square card--val-tweaks js-tilt" aria-haspopup="dialog" aria-controls="discord-modal">
+                    <div class="card__content center-content">
+                        <div class="icon-wrapper" aria-hidden="true">
+                            <svg viewBox="0 0 32 32" width="42" height="42" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="4" y="4" width="24" height="24" rx="7" fill="rgba(244, 63, 94, 0.14)" stroke="rgba(244, 63, 94, 0.5)"></rect>
+                                <path d="M17.5 8.5L11.5 17H16L14.5 23.5L20.5 15H16L17.5 8.5Z" fill="currentColor" stroke="none"></path>
+                            </svg>
+                        </div>
+                        <h3 class="card-title">Tweaks</h3>
+                        <p class="card-sub">FPS Optimizer</p>
+                    </div>
+                </button>
+
+                <a href="https://103pu.top/" target="_blank" rel="noopener noreferrer" class="card card--square card--license js-tilt">
+                    <div class="card__content center-content">
+                        <div class="icon-wrapper" aria-hidden="true">
+                            <svg viewBox="0 0 32 32" width="42" height="42" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="11.5" cy="14" r="5" fill="rgba(52, 211, 153, 0.14)"></circle>
+                                <path d="M15.8 16.5L25 25.5"></path>
+                                <path d="M21.5 22L24 19.5"></path>
+                                <path d="M24 24.5L26.5 22"></path>
+                            </svg>
+                        </div>
+                        <h3 class="card-title">License</h3>
+                        <p class="card-sub">Key Lookup</p>
+                    </div>
+                </a>
+
+                <h2 class="section-title title-game">
+                    <span>Game Zone</span>
+                    <span class="line" aria-hidden="true"></span>
+                </h2>
+
+                <a href="https://valorant.vnggames.com/vi-vn/fps-phong-may/" target="_blank" rel="noopener noreferrer" class="card card--wide card--valorant js-tilt">
+                    <div class="card__bg-glow-val" aria-hidden="true"></div>
+                    <div class="card__content row-content">
+                        <div class="valorant-logo-box" aria-hidden="true">
+                            <svg class="val-svg" viewBox="0 0 24 24" width="40" height="40" fill="currentColor">
+                                <path d="M2 4v8.2l7.4 9.3h4.9L2 4zM22 4v8.2l-3.8 4.8h-4.9L22 4z"/>
+                            </svg>
+                        </div>
+                        <div class="text-box">
+                            <h3>Valorant</h3>
+                            <p>VNG Games</p>
+                        </div>
+                        <div class="action-box val-arrow" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="7"></circle>
+                                <line x1="12" y1="2" x2="12" y2="6"></line>
+                                <line x1="12" y1="18" x2="12" y2="22"></line>
+                                <line x1="2" y1="12" x2="6" y2="12"></line>
+                                <line x1="18" y1="12" x2="22" y2="12"></line>
+                            </svg>
+                        </div>
+                    </div>
+                </a>
+
+                <a href="https://www.roblox.com/users/3889143682/profile" target="_blank" rel="noopener noreferrer" class="card card--square card--roblox js-tilt">
+                    <div class="card__content center-content">
+                        <div class="icon-wrapper" aria-hidden="true">
+                            <svg viewBox="0 0 32 32" width="42" height="42" fill="currentColor">
+                                <path fill-rule="evenodd" clip-rule="evenodd" transform="rotate(-15 16 16)" d="M5.5 5.5H26.5V26.5H5.5V5.5ZM13.2 13.2V18.8H18.8V13.2H13.2Z"/>
+                            </svg>
+                        </div>
+                        <h3 class="card-title">Roblox</h3>
+                        <p class="card-sub">Avatar &amp; Experiences</p>
+                    </div>
+                </a>
+
+                <a href="https://zingspeedm.vnggames.com/" target="_blank" rel="noopener noreferrer" class="card card--square card--zingspeed js-tilt">
+                    <div class="card__content center-content">
+                        <div class="icon-wrapper" aria-hidden="true">
+                            <svg viewBox="0 0 32 32" width="42" height="42" fill="none">
+                                <rect x="3" y="3" width="26" height="26" rx="7" fill="rgba(245, 158, 11, 0.14)" stroke="rgba(245, 158, 11, 0.55)" stroke-width="1.8"/>
+                                <circle cx="16" cy="16" r="7.5" stroke="currentColor" stroke-width="2.4"/>
+                                <circle cx="16" cy="16" r="2.2" fill="currentColor"/>
+                                <path d="M16 8.5v5.3M9.5 19.5l4.6-2.5M22.5 19.5l-4.6-2.5" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/>
+                            </svg>
+                        </div>
+                        <h3 class="card-title">ZingSpeed</h3>
+                        <p class="card-sub">Mobile Racing</p>
+                    </div>
+                </a>
+
+                <h2 class="section-title title-others">
+                    <span>More Links</span>
+                    <span class="line" aria-hidden="true"></span>
+                </h2>
+
+                <a href="https://beacons.ai/103_pu/" target="_blank" rel="noopener noreferrer" class="card card--wide card--beacons js-tilt">
+                    <div class="card__content row-content">
+                        <div class="icon-box-small" aria-hidden="true">
+                            <svg viewBox="0 0 32 32" width="24" height="24" fill="#f8fafc">
+                                <circle cx="11" cy="10.5" r="3.6"/>
+                                <circle cx="21" cy="12" r="2.6"/>
+                                <circle cx="10.5" cy="21" r="2.8"/>
+                                <circle cx="19.5" cy="20.5" r="4"/>
+                            </svg>
+                        </div>
+                        <div class="text-box">
+                            <h3>Beacons</h3>
+                            <p>All Bio Links</p>
+                        </div>
+                        <div class="action-box" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                                <polyline points="15 3 21 3 21 9"></polyline>
+                                <line x1="10" y1="14" x2="21" y2="3"></line>
+                            </svg>
+                        </div>
+                    </div>
+                </a>
+
+            </div>
+
+            <footer class="footer">
+                <p>103_PU &mdash; Content Creator &amp; Developer</p>
+                <svg class="verify-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true">
+                    <circle cx="12" cy="12" r="10" fill="rgba(34, 211, 238, 0.16)" stroke="#22d3ee" stroke-width="1.8"></circle>
+                    <polyline points="8.5 12.2 10.9 14.6 15.8 9.6" stroke="#22d3ee" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></polyline>
+                </svg>
+            </footer>
+        </main>
+
+        <div class="mascot-column">
+            <div id="mascot-stage" class="mascot-stage">
+                <canvas id="bg-3d-canvas" class="bg-3d-canvas" aria-hidden="true"></canvas>
+            </div>
+            <div id="mascot-speech-bubble" class="mascot-speech-bubble" aria-live="polite" aria-atomic="true" role="status" aria-hidden="true">
+                <span class="sr-only bubble-sr-text"></span>
+                <div class="bubble-header" aria-hidden="true">
+                    <span class="bubble-mascot-name">103_PU</span>
+                    <span class="bubble-badge">STREAMER</span>
+                </div>
+                <div class="bubble-body" aria-hidden="true">
+                    <span class="bubble-text"></span>
+                    <span class="bubble-cursor"></span>
+                </div>
+                <div class="bubble-arrow" aria-hidden="true"></div>
+            </div>
         </div>
-        <div class="bubble-body">
-            <span class="bubble-text"></span>
-            <span class="bubble-cursor" aria-hidden="true"></span>
-        </div>
-        <div class="bubble-arrow" aria-hidden="true"></div>
     </div>
 
-    <main class="main-wrapper">
-        <div class="bento-grid">
-
-            <div class="card card--profile js-tilt">
-                <div class="shimmer-layer"></div>
-                <div class="card__content">
-                    <div class="profile-img-box">
-                        <img src="./assets/avatar.jpg" onerror="this.src='https://images.unsplash.com/photo-1620247407367-b364392d2906?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80'" alt="103_PU" class="profile-img">
-                        <div class="status-indicator"></div>
-                    </div>
-                    <div class="profile-info">
-                        <h1 class="glitch-text" data-text="103_PU">103_PU</h1>
-                        <p class="profile-tag">Gaming Creator & Streamer</p>
-                    </div>
-                </div>
-            </div>
-
-            <div class="section-title title-social">
-                <span>/// SOCIAL MEDIA</span>
-                <div class="line"></div>
-            </div>
-
-            <a href="https://www.tiktok.com/@103_pu_" target="_blank" rel="noopener" class="card card--tiktok js-tilt">
-                <div class="animated-border"></div>
-                <div class="card__bg-icon"><i class="fa-brands fa-tiktok"></i></div>
-                <div class="card__content">
-                    <div class="card__header">
-                        <i class="fa-brands fa-tiktok card__icon"></i>
-                        <span class="card__badge">Main Channel</span>
-                    </div>
-                    <div class="card__body tiktok-body-layout">
-                        <div class="tiktok-text-group">
-                            <h3>TikTok Channel</h3>
-                            <p>Highlights & Funny Moments</p>
-                        </div>
-                        <div class="tiktok-channel-img">
-                            <img src="./assets/avatar.jpg" onerror="this.src='https://p16-sign-sg.tiktokcdn.com/tos-alisg-avt-0068/6b019e6b8d5c478b318b823587458e5d~tplv-tiktokx-cropcenter:1080:1080.jpeg?dr=14579&refresh_token=f8f77826&x-expires=1765220400&x-signature=%2FX%2FqxOSJEw1hiEwjFHn5iFemMJc%3D&t=4d5b0474&ps=13740610&shp=a5d48078&shcp=81f88b70&idc=my3'" alt="TikTok Logo">
-                        </div>
-                    </div>
-                    <div class="card__arrow"><i class="fa-solid fa-arrow-right-long"></i></div>
-                </div>
-            </a>
-
-            <a href="https://portfolio.103pu.top" target="_blank" rel="noopener" class="card card--portfolio js-tilt">
-                <div class="animated-border"></div>
-                <div class="card__bg-icon"><i class="fa-solid fa-laptop-code"></i></div>
-                <div class="card__content">
-                    <div class="card__header">
-                        <i class="fa-solid fa-laptop-code card__icon"></i>
-                        <span class="card__badge">Personal Site</span>
-                    </div>
-                    <div class="card__body tiktok-body-layout">
-                        <div class="tiktok-text-group">
-                            <h3>My Portfolio</h3>
-                            <p>Projects & Creative Work</p>
-                        </div>
-                        <div class="portfolio-icon">
-                            <i class="fa-solid fa-laptop-code"></i>
-                        </div>
-                    </div>
-                    <div class="card__arrow"><i class="fa-solid fa-arrow-right-long"></i></div>
-                </div>
-            </a>
-
-            <a href="https://www.youtube.com/@103PU?sub_confirmation=1" target="_blank" rel="noopener" class="card card--square card--youtube-neon js-tilt">
-                <div class="rotate-layer"></div>
-                <div class="mask-layer"></div>
-                <div class="card__content center-content">
-                    <div class="icon-wrapper icon-pulse">
-                        <i class="fa-brands fa-youtube"></i>
-                    </div>
-                    <h3 class="card-title">YouTube</h3>
-                    <p class="card-sub">Subscribe For Me</p>
-                </div>
-            </a>
-
-            <a href="https://discord.com/invite/k3yUgsYVcB" target="_blank" rel="noopener" class="card card--square card--discord js-tilt">
-                <div class="rotate-layer"></div>
-                <div class="mask-layer"></div>
-                <div class="card__content center-content">
-                    <div class="icon-wrapper icon-float">
-                        <i class="fa-brands fa-discord"></i>
-                    </div>
-                    <h3 class="card-title">Discord</h3>
-                    <p class="card-sub">Join My Server</p>
-                    <div class="online-dot"></div>
-                </div>
-            </a>
-
-            <!-- ============================================== -->
-            <!-- SECTION: VALORANT TOOLS -->
-            <!-- ============================================== -->
-            <div class="section-title title-tools title-val-tools">
-                <span>/// VALORANT TOOLS</span>
-                <div class="line"></div>
-            </div>
-
-            <!-- Card 1: VALORANT TWEAKS -->
-            <a href="#val-tweaks" id="val-tweaks-card" class="card card--square card--val-tweaks js-tilt" role="button" aria-haspopup="dialog">
-                <div class="rotate-layer"></div>
-                <div class="mask-layer"></div>
-                <div class="card__content center-content">
-                    <div class="icon-wrapper icon-pulse">
-                        <img src="data:image/png;base64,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" alt="Valorant Tweaks Icon" style="width: 50px; height: 50px; filter: drop-shadow(0 0 10px rgba(255, 70, 85, 0.8));">
-                    </div>
-                    <h3 class="card-title">TWEAKS</h3>
-                    <p class="card-sub">Optimize App</p>
-                </div>
-            </a>
-
-            <!-- Card 2: LICENSE PAGE -->
-            <a href="https://103pu.top/" target="_blank" rel="noopener" class="card card--square card--license js-tilt">
-                <div class="rotate-layer"></div>
-                <div class="mask-layer"></div>
-                <div class="card__content center-content">
-                    <div class="icon-wrapper icon-float">
-                        <i class="fa-solid fa-certificate"></i>
-                    </div>
-                    <h3 class="card-title">LICENSE</h3>
-                    <p class="card-sub">103_PU Keys</p>
-                </div>
-            </a>
-
-
-            <div class="section-title title-game">
-                <span>[ GAME ZONE ]</span>
-                <div class="line"></div>
-            </div>
-
-            <a href="https://valorant.vnggames.com/vi-vn/top-1-fps-phong-may/" target="_blank" rel="noopener" class="card card--wide card--valorant js-tilt">
-                <div class="card__bg-glow-val"></div>
-                <div class="card__content row-content">
-                    <div class="valorant-logo-box">
-                        <svg class="val-svg" viewBox="0 0 100 100" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
-                            <path d="M99.25 0H67.5L50 35.13 32.5 0H0.75L50 100L99.25 0Z"/>
-                        </svg>
-                    </div>
-                    <div class="text-box">
-                        <h3 style="font-family: 'Space Mono'">VALORANT</h3>
-                        <p>VNG Games</p>
-                    </div>
-                    <div class="action-box val-arrow"><i class="fa-solid fa-crosshairs"></i></div>
-                </div>
-            </a>
-
-            <!-- Trước đây là roblox.com/Login (form đăng nhập, không phải profile).
-                 Roblox không có URL dạng @handle: profile chuẩn là /users/<id>/profile.
-                 id 3889143682 = username 103_PU, xác nhận qua users.roblox.com API. -->
-            <a href="https://www.roblox.com/users/3889143682/profile" target="_blank" rel="noopener" class="card card--square card--roblox js-tilt">
-                <div class="rotate-layer"></div>
-                <div class="mask-layer"></div>
-                <div class="card__content center-content">
-                    <div class="icon-wrapper icon-bounce-block">
-                        <svg width="50" height="50" viewBox="0 0 32 32" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
-                            <path d="M7.7 3.5L23.1 7.7L18.9 23.1L3.5 18.9L7.7 3.5Z M11.6 10.1L10.1 15.7L15.7 17.2L17.2 11.6L11.6 10.1Z"/>
-                        </svg>
-                    </div>
-                    <h3 class="card-title">Roblox</h3>
-                    <p class="card-sub">Time For Creations</p>
-                </div>
-            </a>
-
-            <a href="https://zingspeedm.vnggames.com/" target="_blank" rel="noopener" class="card card--square card--zingspeed js-tilt">
-                <div class="rotate-layer"></div>
-                <div class="mask-layer"></div>
-                <div class="speed-lines"></div>
-                <div class="card__content center-content" style="z-index: 3;">
-                    <div class="icon-wrapper icon-drift">
-                        <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRdoKRHfiAxxTdbezi1vQkG7ucNCkU7nmwQFw&s" alt="ZingSpeed Mobile" class="game-logo-img">
-                    </div>
-                    <h3 class="card-title">ZingSpeed</h3>
-                    <p class="card-sub">Let's Drift Together</p>
-                </div>
-            </a>
-
-            <div class="section-title title-others">
-                <span>:: OTHERS ::</span>
-                <div class="line"></div>
-            </div>
-
-            <a href="https://beacons.ai/103_pu/" target="_blank" rel="noopener" class="card card--wide card--beacons js-tilt">
-                <div class="card__content row-content">
-                    <div class="icon-box-small">
-                        <img src="https://beacons.ai/favicon.ico" onerror="this.src='data:image/svg+xml;base64,...'" alt="Beacons" class="other-logo-img">
-                    </div>
-                    <div class="text-box">
-                        <h3>More Links</h3>
-                        <p>Beacons Bio</p>
-                    </div>
-                    <div class="action-box"><i class="fa-solid fa-arrow-up-right-from-square"></i></div>
-                </div>
-            </a>
-
-        </div>
-
-        <footer class="footer">
-            <p>103_PU Content Creator <i class="fa-solid fa-certificate verify-icon"></i> | CHILL</p>
-        </footer>
-
-    </main>
-
-    <!-- ============================================== -->
-    <!-- DISCORD MODAL TẢI VALORANT TWEAKS -->
-    <!-- ============================================== -->
     <div id="discord-modal" class="discord-modal" role="dialog" aria-modal="true" aria-labelledby="discord-modal-title">
         <div class="modal-content">
-            <div class="modal-discord-icon">
-                <i class="fa-brands fa-discord"></i>
+            <div class="modal-discord-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="38" height="38" fill="currentColor">
+                    <path d="M20.32 4.37a19.79 19.79 0 0 0-4.89-1.52.07.07 0 0 0-.08.04c-.21.38-.44.87-.61 1.25a18.27 18.27 0 0 0-5.48 0c-.17-.39-.41-.87-.62-1.25a.08.08 0 0 0-.08-.04 19.74 19.74 0 0 0-4.88 1.52.07.07 0 0 0-.03.03C.53 9.04-.32 13.58.1 18.06a.08.08 0 0 0 .03.06 19.9 19.9 0 0 0 5.99 3.03.08.08 0 0 0 .08-.03c.46-.63.87-1.3 1.23-2a.08.08 0 0 0-.04-.11 13.1 13.1 0 0 1-1.87-.89.08.08 0 0 1-.01-.13c.13-.09.25-.19.37-.29a.08.08 0 0 1 .08-.01c3.93 1.79 8.18 1.79 12.06 0a.08.08 0 0 1 .08.01c.12.1.25.2.37.29a.08.08 0 0 1-.01.13c-.6.35-1.22.65-1.87.89a.08.08 0 0 0-.04.11c.36.7.78 1.37 1.22 2a.08.08 0 0 0 .09.03 19.83 19.83 0 0 0 6-3.03.08.08 0 0 0 .03-.06c.5-5.18-.84-9.68-3.55-13.66a.06.06 0 0 0-.03-.03ZM8.02 15.33c-1.18 0-2.16-1.08-2.16-2.42 0-1.33.96-2.42 2.16-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.34-.96 2.42-2.16 2.42Zm7.97 0c-1.18 0-2.16-1.08-2.16-2.42 0-1.33.96-2.42 2.16-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.34-.95 2.42-2.16 2.42Z"/>
+                </svg>
             </div>
-            <h3 id="discord-modal-title" class="modal-title">DOWNLOAD TWEAKS</h3>
+            <h2 id="discord-modal-title" class="modal-title">Download Valorant Tweaks</h2>
             <p class="modal-desc">
-                Để tải công cụ <strong>VALORANT TWEAKS</strong>, vui lòng tham gia Discord server của 103_PU và truy cập kênh <span class="val-highlight">#val-tweaks</span>.
+                Join the 103_PU Discord server and visit the <span class="val-highlight">#val-tweaks</span> channel to download the FPS optimization toolkit.
             </p>
             <div class="modal-btn-group">
-                <button type="button" id="discord-modal-cancel" class="modal-btn modal-btn--cancel">CANCEL</button>
-                <a href="https://discord.com/invite/k3yUgsYVcB" target="_blank" rel="noopener" id="discord-modal-join" class="modal-btn modal-btn--join">
-                    <i class="fa-brands fa-discord"></i> JOIN
+                <button type="button" id="discord-modal-cancel" class="modal-btn modal-btn--cancel">Cancel</button>
+                <a href="https://discord.com/invite/k3yUgsYVcB" target="_blank" rel="noopener noreferrer" id="discord-modal-join" class="modal-btn modal-btn--join">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
+                        <path d="M20.32 4.37a19.79 19.79 0 0 0-4.89-1.52.07.07 0 0 0-.08.04c-.21.38-.44.87-.61 1.25a18.27 18.27 0 0 0-5.48 0c-.17-.39-.41-.87-.62-1.25a.08.08 0 0 0-.08-.04 19.74 19.74 0 0 0-4.88 1.52.07.07 0 0 0-.03.03C.53 9.04-.32 13.58.1 18.06a.08.08 0 0 0 .03.06 19.9 19.9 0 0 0 5.99 3.03.08.08 0 0 0 .08-.03c.46-.63.87-1.3 1.23-2a.08.08 0 0 0-.04-.11 13.1 13.1 0 0 1-1.87-.89.08.08 0 0 1-.01-.13c.13-.09.25-.19.37-.29a.08.08 0 0 1 .08-.01c3.93 1.79 8.18 1.79 12.06 0a.08.08 0 0 1 .08.01c.12.1.25.2.37.29a.08.08 0 0 1-.01.13c-.6.35-1.22.65-1.87.89a.08.08 0 0 0-.04.11c.36.7.78 1.37 1.22 2a.08.08 0 0 0 .09.03 19.83 19.83 0 0 0 6-3.03.08.08 0 0 0 .03-.06c.5-5.18-.84-9.68-3.55-13.66a.06.06 0 0 0-.03-.03ZM8.02 15.33c-1.18 0-2.16-1.08-2.16-2.42 0-1.33.96-2.42 2.16-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.34-.96 2.42-2.16 2.42Zm7.97 0c-1.18 0-2.16-1.08-2.16-2.42 0-1.33.96-2.42 2.16-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.34-.95 2.42-2.16 2.42Z"/>
+                    </svg>
+                    <span>Join Discord</span>
                 </a>
             </div>
         </div>
@@ -320,16 +348,44 @@
 
     <script>
     window.addEventListener('load', () => {
+        let bg3dLoaded = false;
+        let fallbackTimer = null;
+        const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+        const interactionEvents = ['pointerdown', 'keydown', 'touchstart', 'scroll', 'mousemove'];
+
+        const cleanupListeners = () => {
+            if (fallbackTimer) {
+                clearTimeout(fallbackTimer);
+                fallbackTimer = null;
+            }
+            interactionEvents.forEach((ev) => {
+                window.removeEventListener(ev, loadBg3D);
+            });
+        };
+
         const loadBg3D = () => {
+            if (bg3dLoaded || motionQuery.matches) return;
+            bg3dLoaded = true;
+            cleanupListeners();
             import('./js/bg-3d.js').catch((err) => {
+                bg3dLoaded = false;
                 console.error('Failed to load 3D background module:', err);
             });
         };
 
-        if ('requestIdleCallback' in window) {
-            requestIdleCallback(loadBg3D, { timeout: 3000 });
-        } else {
-            setTimeout(loadBg3D, 800);
+        const scheduleLoadBg3D = () => {
+            if (bg3dLoaded || motionQuery.matches) return;
+            interactionEvents.forEach((ev) => {
+                window.addEventListener(ev, loadBg3D, { once: true, passive: true });
+            });
+            fallbackTimer = setTimeout(loadBg3D, 3200);
+        };
+
+        scheduleLoadBg3D();
+        if (typeof motionQuery.addEventListener === 'function') {
+            motionQuery.addEventListener('change', (e) => {
+                if (!e.matches) scheduleLoadBg3D();
+            });
         }
     });
     </script>

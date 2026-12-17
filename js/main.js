@@ -1,8 +1,8 @@
 // ==========================================================================
 // 103_PU BIO — MAIN APPLICATION CONTROLLER
-// Includes: Cinematic Intro, Floating Audio Toggle, Refactored Discord Modal,
-// Micro-Haptics & Visual Active States, Speech Bubble (Persona 103_PU),
-// and Scroll/Tilt Cards.
+// Includes: Cinematic Intro, Desktop-Only Silent Video Background,
+// Audio Toggle, Refactored Discord Modal, Micro-Haptics & Visual Active States,
+// Speech Bubble (Persona 103_PU), and Scroll/Tilt Cards.
 // ==========================================================================
 
 // --- 1. CINEMATIC INTRO LOGIC ---
@@ -14,12 +14,25 @@ function playIntro() {
     const body = document.body;
     let done = false;
 
+    const onKeyDown = (e) => {
+        if (done) return;
+        if (e.key === ' ') {
+            if (document.getElementById('discord-modal')?.classList.contains('is-open')) return;
+            e.preventDefault();
+            finish();
+        } else if (e.key === 'Escape' || e.key === 'Enter') {
+            finish();
+        }
+    };
+
     const finish = () => {
         if (done) return;
         done = true;
+        document.removeEventListener('keydown', onKeyDown);
         if (introOverlay) {
+            introOverlay.style.pointerEvents = 'none';
             introOverlay.classList.add('fade-out');
-            setTimeout(() => { introOverlay.style.display = 'none'; }, 1000);
+            setTimeout(() => { introOverlay.style.display = 'none'; }, 280);
         }
         body.classList.remove('is-loading');
         body.classList.add('loaded');
@@ -35,7 +48,7 @@ function playIntro() {
         return;
     }
 
-    setTimeout(finish, 2200);
+    setTimeout(finish, 700);
 
     if (introOverlay) {
         introOverlay.style.pointerEvents = 'auto';
@@ -43,72 +56,124 @@ function playIntro() {
         introOverlay.addEventListener('click', finish);
         introOverlay.addEventListener('touchstart', finish, { passive: true });
     }
-    document.addEventListener('keydown', (e) => {
-        if (!done && (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ')) finish();
-    });
+    document.addEventListener('keydown', onKeyDown);
 }
 
 playIntro();
 
-// --- 2. AUDIO PLAYER & FLOATING TOGGLE ---
-const bgVideoPlayer = document.getElementById('bg-video-player');
-const bgAudioPlayer = document.getElementById('bg-audio-player');
-if (bgAudioPlayer) {
-    bgAudioPlayer.volume = 0.18;
+// --- 2. DESKTOP-ONLY SILENT BACKGROUND VIDEO ---
+function initBackgroundVideo() {
+    const container = document.querySelector('.bg-video');
+    if (!container) return;
+
+    const desktopMedia = window.matchMedia('(hover: hover) and (pointer: fine) and (min-width: 1024px)');
+    const motionMedia = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+    const syncVideo = () => {
+        const saveData = Boolean(navigator.connection && navigator.connection.saveData);
+        const shouldEnable = desktopMedia.matches && !motionMedia.matches && !saveData;
+        const existing = document.getElementById('bg-video-player');
+
+        if (!shouldEnable) {
+            if (existing) {
+                existing.pause();
+                existing.removeAttribute('src');
+                existing.load();
+                existing.remove();
+            }
+            return;
+        }
+
+        if (existing) return;
+
+        const video = document.createElement('video');
+        video.id = 'bg-video-player';
+        video.muted = true;
+        video.defaultMuted = true;
+        video.loop = true;
+        video.autoplay = true;
+        video.playsInline = true;
+        video.disablePictureInPicture = true;
+        video.disableRemotePlayback = true;
+        video.preload = 'metadata';
+        video.setAttribute('muted', '');
+        video.setAttribute('playsinline', '');
+        video.setAttribute('webkit-playsinline', '');
+        video.setAttribute('x5-playsinline', '');
+        video.setAttribute('controlsList', 'nodownload nofullscreen noremoteplayback');
+        video.src = './assets/background.webm';
+
+        container.appendChild(video);
+        video.play().catch(() => {});
+    };
+
+    syncVideo();
+
+    const addListener = (mq) => {
+        if (typeof mq.addEventListener === 'function') {
+            mq.addEventListener('change', syncVideo);
+        } else if (typeof mq.addListener === 'function') {
+            mq.addListener(syncVideo);
+        }
+    };
+    addListener(desktopMedia);
+    addListener(motionMedia);
 }
-bgVideoPlayer?.play().catch(() => {});
-bgAudioPlayer?.play().catch(() => {});
 
-const resumeBackgroundAudio = () => {
-    if (bgAudioPlayer) bgAudioPlayer.volume = 0.18;
-    bgVideoPlayer?.play().catch(() => {});
-    if (bgAudioPlayer && !bgAudioPlayer.muted) {
-        bgAudioPlayer.play().catch(() => {});
-    }
-};
-
-['pointerdown', 'keydown', 'touchstart'].forEach((eventName) => {
-    window.addEventListener(eventName, resumeBackgroundAudio, { once: true, passive: true });
-});
-
+// --- 3. AUDIO PLAYER & PROFILE-ANCHORED TOGGLE ---
 function initAudioToggle() {
     const audio = document.getElementById('bg-audio-player');
     const toggleBtn = document.getElementById('audio-toggle-btn');
     if (!audio || !toggleBtn) return;
 
     const STORAGE_KEY = 'pu_audio_muted';
-    let isMuted = false;
+    audio.volume = 0.18;
+
+    let savedMuted = true;
     try {
-        isMuted = localStorage.getItem(STORAGE_KEY) === 'true';
+        savedMuted = localStorage.getItem(STORAGE_KEY) !== 'false';
     } catch { /* private mode */ }
 
+    audio.muted = savedMuted;
+    if (!audio.paused && savedMuted) {
+        audio.pause();
+    }
+
     const updateUI = () => {
-        if (audio.paused || audio.muted) {
+        const isInactive = audio.paused || audio.muted;
+        if (isInactive) {
             toggleBtn.classList.add('is-muted');
-            toggleBtn.setAttribute('aria-label', 'Bật nhạc nền');
-            toggleBtn.setAttribute('title', 'Bật nhạc nền');
+            toggleBtn.setAttribute('aria-pressed', 'false');
+            toggleBtn.setAttribute('aria-label', 'Unmute background music');
+            toggleBtn.setAttribute('title', 'Unmute background music');
         } else {
             toggleBtn.classList.remove('is-muted');
-            toggleBtn.setAttribute('aria-label', 'Tắt nhạc nền');
-            toggleBtn.setAttribute('title', 'Tắt nhạc nền');
+            toggleBtn.setAttribute('aria-pressed', 'true');
+            toggleBtn.setAttribute('aria-label', 'Mute background music');
+            toggleBtn.setAttribute('title', 'Mute background music');
         }
     };
 
-    if (isMuted) {
-        audio.muted = true;
-    }
     updateUI();
 
     toggleBtn.addEventListener('click', () => {
-        if (audio.paused) {
+        const currentlyInactive = audio.paused || audio.muted;
+        if (currentlyInactive) {
+            audio.volume = 0.18;
             audio.muted = false;
-            audio.play().catch(() => {});
+            try { localStorage.setItem(STORAGE_KEY, 'false'); } catch {}
+            const playPromise = audio.play();
+            if (playPromise && typeof playPromise.catch === 'function') {
+                playPromise.catch(() => {
+                    audio.muted = true;
+                    updateUI();
+                });
+            }
         } else {
-            audio.muted = !audio.muted;
+            audio.muted = true;
+            audio.pause();
+            try { localStorage.setItem(STORAGE_KEY, 'true'); } catch {}
         }
-        try {
-            localStorage.setItem(STORAGE_KEY, String(audio.muted));
-        } catch {}
         updateUI();
     });
 
@@ -117,39 +182,66 @@ function initAudioToggle() {
     audio.addEventListener('volumechange', updateUI);
 }
 
-// --- 3. REFACTORED DISCORD MODAL CONTROLLER ---
+// --- 4. REFACTORED DISCORD MODAL CONTROLLER ---
 function initDiscordModal() {
     const modal = document.getElementById('discord-modal');
     if (!modal) return;
-    const content = modal.querySelector('.modal-content');
     const trigger = document.getElementById('val-tweaks-card');
     const cancelBtn = document.getElementById('discord-modal-cancel');
     const joinBtn = document.getElementById('discord-modal-join');
+    const mainContent = document.getElementById('main-content');
+    const mascotColumn = document.querySelector('.mascot-column');
+    const speechBubble = document.getElementById('mascot-speech-bubble');
 
     let hideTimer = null;
     let lastFocus = null;
+    let modalOpenedAt = 0;
+
+    const setBackgroundInert = (inertState) => {
+        if (mainContent) mainContent.inert = inertState;
+        if (mascotColumn) mascotColumn.inert = inertState;
+    };
 
     const showModal = (e) => {
         if (e && typeof e.preventDefault === 'function') e.preventDefault();
+        if (modal.classList.contains('is-open')) return;
         clearTimeout(hideTimer);
-        lastFocus = document.activeElement;
-        modal.style.display = 'flex';
-        void modal.offsetWidth; // Force reflow for smooth scale transition
-        if (content) {
-            content.style.transform = 'scale(1)';
-            content.style.opacity = '1';
+
+        if (speechBubble) {
+            speechBubble.classList.remove('is-visible');
+            speechBubble.setAttribute('aria-hidden', 'true');
         }
-        modal.querySelector('a, button')?.focus();
+
+        lastFocus = document.activeElement instanceof HTMLElement ? document.activeElement : trigger;
+        document.body.classList.add('modal-open');
+        setBackgroundInert(true);
+
+        modal.style.pointerEvents = 'auto';
+        modal.style.display = 'flex';
+        void modal.offsetWidth;
+        modal.classList.add('is-open');
+        modalOpenedAt = performance.now();
+
+        modal.querySelector('button, a[href]')?.focus();
     };
 
     const closeModal = () => {
+        if (!modal.classList.contains('is-open')) return;
         clearTimeout(hideTimer);
-        if (content) {
-            content.style.transform = 'scale(0.9)';
-            content.style.opacity = '0';
+
+        setBackgroundInert(false);
+        document.body.classList.remove('modal-open');
+        modal.classList.remove('is-open');
+        modal.style.pointerEvents = 'none';
+
+        hideTimer = setTimeout(() => {
+            modal.style.display = 'none';
+            modal.style.pointerEvents = '';
+        }, 250);
+
+        if (lastFocus && typeof lastFocus.focus === 'function') {
+            lastFocus.focus();
         }
-        hideTimer = setTimeout(() => { modal.style.display = 'none'; }, 300);
-        lastFocus?.focus();
     };
 
     // Preserve global contract
@@ -161,19 +253,21 @@ function initDiscordModal() {
     joinBtn?.addEventListener('click', closeModal);
 
     modal.addEventListener('click', (e) => {
-        if (e.target === modal) closeModal();
+        if (e.target === modal && performance.now() - modalOpenedAt > 280) closeModal();
     });
 
     document.addEventListener('keydown', (e) => {
-        if (modal.style.display !== 'flex') return;
+        if (!modal.classList.contains('is-open')) return;
         if (e.key === 'Escape') {
+            e.preventDefault();
             closeModal();
             return;
         }
         if (e.key !== 'Tab') return;
-        const stops = [...modal.querySelectorAll('a[href], button')];
+        const stops = [...modal.querySelectorAll('a[href], button:not([disabled])')];
         if (!stops.length) return;
-        const first = stops[0], last = stops[stops.length - 1];
+        const first = stops[0];
+        const last = stops[stops.length - 1];
         if (e.shiftKey && document.activeElement === first) {
             e.preventDefault();
             last.focus();
@@ -182,9 +276,13 @@ function initDiscordModal() {
             first.focus();
         }
     });
+
+    if (window.location.hash === '#val-tweaks') {
+        requestAnimationFrame(() => showModal());
+    }
 }
 
-// --- 4. HAPTICS & VISUAL ACTIVE STATES ---
+// --- 5. HAPTICS & VISUAL ACTIVE STATES ---
 function initHapticsAndActiveStates() {
     const triggerHaptic = (ms = 10) => {
         if ('vibrate' in navigator && typeof navigator.vibrate === 'function') {
@@ -207,59 +305,109 @@ function initHapticsAndActiveStates() {
     });
 }
 
-// --- 5. SPEECH BUBBLE & PERSONA "103_PU" CONTROLLER ---
+// --- 6. SPEECH BUBBLE, SCROLL-SECTION DIALOGUE & PERSONA "103_PU" CONTROLLER ---
 function initSpeechBubble() {
     const bubble = document.getElementById('mascot-speech-bubble');
     if (!bubble) return;
     const textEl = bubble.querySelector('.bubble-text');
+    const srTextEl = bubble.querySelector('.bubble-sr-text');
+
     let typeTimer = null;
     let hideTimer = null;
+    let scrollStopTimer = null;
+    let scrollFlagTimer = null;
+    let idleTimer = null;
+
+    let isActivelyScrolling = false;
+    const SCROLL_STOP_DEBOUNCE_MS = 220;
+    const SCROLL_ACTIVE_LOCK_MS = 180;
+    const SECTION_COOLDOWN_MS = 1200;
+    const IDLE_TIMEOUT_MS = 22000;
+
+    let lastAutoSpeakAt = -SECTION_COOLDOWN_MS;
+    let lastSpokenSection = 'profile';
+    const sectionLineCursor = {
+        profile: 0,
+        social: 0,
+        'val-tools': 0,
+        game: 0,
+        others: 0
+    };
 
     const DIALOGUES = {
         idle: [
-            "Yo anh em! Lại là 103_PU đây! 🎮",
-            "Hôm nay leo rank Valorant không anh em?",
-            "Check mấy link xịn xò bên dưới nha! ✨",
-            "Dừng lại 2 giây bấm sub giùm tui nhen! 💖"
+            "Yo! 103_PU checking in — ready to queue up?",
+            "Grinding Valorant ranked today or keeping it chill?",
+            "Check out the links below — plenty of good stuff there.",
+            "Drop a sub on YouTube if you enjoy the clips!"
         ],
         tapMascot: [
-            "Gâu! Gõ đầu tui chi dợ? Xem link ở dưới kìa! 🐶",
-            "Đừng chọc nữa, lo vào Discord nhận Tweaks đi! 😆",
-            "Hôm nay bắn Valorant không trúng một viên... Buồn ghê 🥲",
-            "Quẩy hết mình cùng 103_PU nào anh em ơi! 🔥"
+            "Hey! Easy on the head pats — check the links below!",
+            "Stop poking the Husky and grab Valorant Tweaks in Discord.",
+            "Zero whiff energy today — let's lock in!",
+            "Full send with 103_PU — thanks for hanging out!"
         ],
+        easterEgg: [
+            "360 NO-SCOPE! Absolute peak gaming moment with 103_PU!",
+            "5-hit combo unlocked! Enjoy the confetti shower!"
+        ],
+        sections: {
+            profile: [
+                "Welcome to 103_PU's hub! Scroll down to explore the links.",
+                "Back at the top — feel free to tap around or check my channels!"
+            ],
+            social: [
+                "Social Media hub: catch clips on TikTok, YouTube, and hang out in Discord.",
+                "Fresh highlights and community voice chats live right here."
+            ],
+            'val-tools': [
+                "Valorant Tools: grab the FPS optimizer or look up your license key.",
+                "Need smoother frame times in Valorant? Grab Valorant Tweaks in Discord."
+            ],
+            game: [
+                "Game Zone is open: Valorant, Roblox, or a drift run in ZingSpeed.",
+                "Pick your squad and jump into a match tonight!"
+            ],
+            others: [
+                "Looking for more? Check out Beacons for the full bio directory.",
+                "Thanks for stopping by 103_PU's page — stay chill!"
+            ]
+        },
         cards: {
-            'card--tiktok': "Kênh TikTok toàn clip highlight lầy lội, follow chưa bạn ơi? 🎬",
-            'card--portfolio': "Ghé xem mấy project sáng tạo của tui nè! 💻🔥",
-            'card--youtube-neon': "Nhấn Đăng Ký kênh YouTube ủng hộ 103_PU nhé! ❤️",
-            'card--discord': "Vào Discord hú hét voice chat leo rank chung nàoo! 🎧",
-            'card--val-tweaks': "Bản Tweak tối ưu FPS cực mượt cho anh em chiến Valorant! ⚡",
-            'card--license': "Tra cứu License key chính chủ 103_PU tại đây! 🔑",
-            'card--valorant': "Bắn Valorant không tạch viên nào, kéo rank xuyên màn đêm! 🎯",
-            'card--roblox': "Vào Roblox quẩy game cùng 103_PU nào! 🧱",
-            'card--zingspeed': "Làm vài ván drift cháy phố ZingSpeed không bạn ơi? 🏎️💨",
-            'card--beacons': "Tổng hợp các liên kết & bio mở rộng của 103_PU! 🌐"
+            'card--tiktok': "Catch my latest gaming highlights and funny clips on TikTok.",
+            'card--portfolio': "Browse my UI/UX design and fullstack web projects.",
+            'card--youtube-neon': "Subscribe on YouTube for full videos and highlights!",
+            'card--discord': "Join the Discord server for voice chat and #val-tweaks.",
+            'card--val-tweaks': "FPS optimization toolkit for smoother Valorant matches.",
+            'card--license': "Verify or look up your official 103_PU license key.",
+            'card--valorant': "Jump into Valorant VNG Games and queue up.",
+            'card--roblox': "Check out my Roblox profile and experiences.",
+            'card--zingspeed': "Hit the track for a few drift runs in ZingSpeed Mobile.",
+            'card--beacons': "View the extended link directory on Beacons."
         }
     };
 
-    const speak = (text, autoHideMs = 3800) => {
-        clearTimeout(typeTimer);
-        clearTimeout(hideTimer);
-        if (textEl) textEl.textContent = '';
-        bubble.classList.add('is-visible');
-        bubble.setAttribute('aria-hidden', 'false');
+    const isModalOpen = () => {
+        const modal = document.getElementById('discord-modal');
+        return Boolean(modal && modal.classList.contains('is-open'));
+    };
 
-        let i = 0;
-        const typeChar = () => {
-            if (i < text.length) {
-                if (textEl) textEl.textContent += text.charAt(i);
-                i++;
-                typeTimer = setTimeout(typeChar, 25);
-            } else if (autoHideMs > 0) {
-                hideTimer = setTimeout(hide, autoHideMs);
-            }
-        };
-        typeChar();
+    const isPageReadyForSpeech = () => {
+        return !document.body.classList.contains('is-loading')
+            && !isModalOpen()
+            && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    };
+
+    const graphemeSegmenter = (typeof Intl !== 'undefined' && typeof Intl.Segmenter === 'function')
+        ? new Intl.Segmenter('en', { granularity: 'grapheme' })
+        : null;
+
+    const splitGraphemes = (str) => {
+        if (!str) return [];
+        if (graphemeSegmenter) {
+            return Array.from(graphemeSegmenter.segment(str), (seg) => seg.segment);
+        }
+        return Array.from(str);
     };
 
     const hide = () => {
@@ -269,64 +417,238 @@ function initSpeechBubble() {
         bubble.setAttribute('aria-hidden', 'true');
     };
 
-    const isDesktopHover = window.matchMedia('(hover: hover) and (min-width: 768px)').matches;
+    const speak = (text, autoHideMs = 3800) => {
+        if (!text || isModalOpen() || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        clearTimeout(typeTimer);
+        clearTimeout(hideTimer);
 
-    if (isDesktopHover) {
-        // Desktop: Hover cards trigger dialogue
-        Object.entries(DIALOGUES.cards).forEach(([cls, quote]) => {
-            const card = document.querySelector('.' + cls);
-            card?.addEventListener('mouseenter', () => speak(quote));
-        });
+        if (srTextEl) {
+            if (srTextEl.textContent !== text) {
+                srTextEl.textContent = text;
+            } else {
+                srTextEl.textContent = '';
+                requestAnimationFrame(() => {
+                    srTextEl.textContent = text;
+                });
+            }
+        }
 
-        // Desktop: Idle trigger after 20s
-        let idleTimer = null;
-        const resetIdle = () => {
-            clearTimeout(idleTimer);
-            idleTimer = setTimeout(() => {
-                const quote = DIALOGUES.idle[Math.floor(Math.random() * DIALOGUES.idle.length)];
-                speak(quote, 4000);
-            }, 20000);
+        bubble.classList.add('is-visible');
+        bubble.setAttribute('aria-hidden', 'false');
+
+        if (textEl) textEl.textContent = '';
+        const graphemes = splitGraphemes(text);
+        let i = 0;
+        const typeChar = () => {
+            if (i < graphemes.length) {
+                if (textEl) textEl.textContent += graphemes[i];
+                i++;
+                typeTimer = setTimeout(typeChar, 22);
+            } else if (autoHideMs > 0) {
+                hideTimer = setTimeout(hide, autoHideMs);
+            }
         };
-        ['mousemove', 'scroll', 'keydown', 'pointerdown'].forEach((ev) => {
-            window.addEventListener(ev, resetIdle, { passive: true });
-        });
-        resetIdle();
+        typeChar();
+    };
+
+    const pickNextSectionLine = (sectionId) => {
+        const pool = DIALOGUES.sections[sectionId];
+        if (!pool || !pool.length) return null;
+        const idx = sectionLineCursor[sectionId] % pool.length;
+        sectionLineCursor[sectionId] = idx + 1;
+        return pool[idx];
+    };
+
+    const sectionAnchors = [
+        { id: 'profile', el: document.querySelector('.card--profile') },
+        { id: 'social', el: document.querySelector('.title-social') },
+        { id: 'val-tools', el: document.querySelector('.title-val-tools') },
+        { id: 'game', el: document.querySelector('.title-game') },
+        { id: 'others', el: document.querySelector('.title-others') }
+    ].filter((item) => Boolean(item.el));
+
+    const visibleSections = new Set();
+    if ('IntersectionObserver' in window) {
+        const sectionObserver = new IntersectionObserver((entries) => {
+            entries.forEach((entry) => {
+                const match = sectionAnchors.find((s) => s.el === entry.target);
+                if (!match) return;
+                if (entry.isIntersecting) {
+                    visibleSections.add(match.id);
+                } else {
+                    visibleSections.delete(match.id);
+                }
+            });
+        }, { threshold: 0.05 });
+
+        sectionAnchors.forEach((s) => sectionObserver.observe(s.el));
     }
 
-    // Both Mobile & Desktop: Tap avatar or mascot directly triggers speech
-    const avatar = document.querySelector('.profile-img-box');
-    avatar?.addEventListener('click', () => {
-        const quote = DIALOGUES.tapMascot[Math.floor(Math.random() * DIALOGUES.tapMascot.length)];
-        speak(quote, 3500);
+    const resolveActiveSection = () => {
+        const scrollY = window.scrollY;
+        const docHeight = document.documentElement.scrollHeight;
+        const viewHeight = window.innerHeight;
+
+        if (scrollY <= 45) return 'profile';
+        if (viewHeight + scrollY >= docHeight - 48) return 'others';
+
+        const maxScroll = Math.max(1, docHeight - viewHeight);
+        const scrollRatio = Math.min(1, Math.max(0, scrollY / maxScroll));
+        const focalY = viewHeight * (0.38 + 0.20 * scrollRatio);
+        for (let i = sectionAnchors.length - 1; i >= 1; i--) {
+            const { id, el } = sectionAnchors[i];
+            const rect = el.getBoundingClientRect();
+            if (rect.top <= focalY) {
+                return id;
+            }
+        }
+
+        for (let i = sectionAnchors.length - 1; i >= 0; i--) {
+            if (visibleSections.has(sectionAnchors[i].id)) {
+                return sectionAnchors[i].id;
+            }
+        }
+        return 'profile';
+    };
+
+    const handleScrollStop = () => {
+        if (!isPageReadyForSpeech()) return;
+        const activeSection = resolveActiveSection();
+        if (!activeSection || activeSection === lastSpokenSection) return;
+
+        const now = performance.now();
+        if (now - lastAutoSpeakAt < SECTION_COOLDOWN_MS) return;
+
+        const line = pickNextSectionLine(activeSection);
+        if (line) {
+            lastSpokenSection = activeSection;
+            lastAutoSpeakAt = now;
+            speak(line, 4200);
+        }
+    };
+
+    const onWindowScroll = () => {
+        isActivelyScrolling = true;
+        clearTimeout(scrollFlagTimer);
+        scrollFlagTimer = setTimeout(() => {
+            isActivelyScrolling = false;
+        }, SCROLL_ACTIVE_LOCK_MS);
+
+        clearTimeout(scrollStopTimer);
+        scrollStopTimer = setTimeout(handleScrollStop, SCROLL_STOP_DEBOUNCE_MS);
+    };
+
+    window.addEventListener('scroll', onWindowScroll, { passive: true });
+
+    // Desktop card hover aligned to the 1180px two-column stage breakpoint
+    const isDesktopHover = window.matchMedia('(hover: hover) and (min-width: 1180px)');
+    Object.entries(DIALOGUES.cards).forEach(([cls, quote]) => {
+        const card = document.querySelector('.' + cls);
+        card?.addEventListener('mouseenter', () => {
+            if (!isDesktopHover.matches || isActivelyScrolling || !isPageReadyForSpeech()) return;
+            speak(quote, 3800);
+        });
     });
 
-    window.addEventListener('mascot:tap', () => {
-        const quote = DIALOGUES.tapMascot[Math.floor(Math.random() * DIALOGUES.tapMascot.length)];
-        speak(quote, 3500);
-    });
+    const scheduleWelcomeGreeting = () => {
+        const tryGreet = () => {
+            if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+            if (!isPageReadyForSpeech()) {
+                setTimeout(tryGreet, 350);
+                return;
+            }
+            if (window.scrollY <= 220 && !bubble.classList.contains('is-visible')) {
+                const welcome = pickNextSectionLine('profile');
+                if (welcome) {
+                    lastAutoSpeakAt = performance.now();
+                    speak(welcome, 5000);
+                }
+            }
+        };
+        setTimeout(tryGreet, 650);
+    };
+    scheduleWelcomeGreeting();
 
-    // Auto-dismiss bubble on scroll so cards and content are never occluded
-    window.addEventListener('scroll', hide, { passive: true });
+    const resetIdle = () => {
+        clearTimeout(idleTimer);
+        idleTimer = setTimeout(() => {
+            if (!isPageReadyForSpeech() || bubble.classList.contains('is-visible')) return;
+            const quote = DIALOGUES.idle[Math.floor(Math.random() * DIALOGUES.idle.length)];
+            lastAutoSpeakAt = performance.now();
+            speak(quote, 4000);
+        }, IDLE_TIMEOUT_MS);
+    };
+    ['mousemove', 'scroll', 'keydown', 'pointerdown', 'touchstart'].forEach((ev) => {
+        window.addEventListener(ev, resetIdle, { passive: true });
+    });
+    resetIdle();
+
+    const speakRandomTap = () => {
+        const quote = DIALOGUES.tapMascot[Math.floor(Math.random() * DIALOGUES.tapMascot.length)];
+        speak(quote, 3600);
+    };
+
+    const avatarBtn = document.querySelector('.profile-img-box');
+    avatarBtn?.addEventListener('click', () => speakRandomTap());
+    window.addEventListener('mascot:tap', () => speakRandomTap());
+
+    window.addEventListener('mascot:easter-egg', () => {
+        const quote = DIALOGUES.easterEgg[Math.floor(Math.random() * DIALOGUES.easterEgg.length)];
+        speak(quote, 4500);
+    });
 
     window.triggerMascotSpeech = speak;
+    window.resolveMascotSection = resolveActiveSection;
 }
 
-// --- 6. SCROLL & TILT LOGIC ---
+// --- 7. BACKGROUND WATERMARK SCROLL PARALLAX ---
+function initBackgroundWatermarkParallax() {
+    const bgText = document.querySelector('.bg-text-effect');
+    if (!bgText) return;
+    const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let rafPending = false;
+
+    const updateParallax = () => {
+        rafPending = false;
+        if (motionQuery.matches) {
+            bgText.style.setProperty('--bg-parallax-y', '0px');
+            return;
+        }
+        const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        const progress = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+        const shiftPx = -Math.round((progress - 0.5) * 56);
+        bgText.style.setProperty('--bg-parallax-y', `${shiftPx}px`);
+    };
+
+    window.addEventListener('scroll', () => {
+        if (!rafPending) {
+            rafPending = true;
+            requestAnimationFrame(updateParallax);
+        }
+    }, { passive: true });
+
+    updateParallax();
+}
+
+// --- 8. SCROLL & TILT LOGIC ---
 function initTiltAndScroll() {
     const cards = document.querySelectorAll('.js-tilt');
+    const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
 
     const handleTilt = (e, card) => {
-        if (!card.classList.contains('in-view')) return;
+        if (motionQuery.matches || !card.classList.contains('in-view')) return;
+        card.classList.add('is-tilting');
         const cardRect = card.getBoundingClientRect();
         const centerX = cardRect.left + cardRect.width / 2;
         const centerY = cardRect.top + cardRect.height / 2;
-        const rotateX = -((e.clientY - centerY) / 30);
-        const rotateY = ((e.clientX - centerX) / 30);
+        const rotateX = -((e.clientY - centerY) / 36);
+        const rotateY = ((e.clientX - centerX) / 36);
 
-        card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale(1.05)`;
+        card.style.transform = `perspective(1000px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) translateY(-4px) scale(1.02)`;
     };
 
     const resetTilt = (card) => {
+        card.classList.remove('is-tilting');
         card.style.transform = '';
     };
 
@@ -339,7 +661,7 @@ function initTiltAndScroll() {
 
     const observerOptions = {
         threshold: 0.0075,
-        rootMargin: "10px"
+        rootMargin: '10px'
     };
 
     const observer = new IntersectionObserver((entries) => {
@@ -356,18 +678,18 @@ function initTiltAndScroll() {
 }
 
 // Initialize all features once DOM is ready
-if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', () => {
-        initAudioToggle();
-        initDiscordModal();
-        initHapticsAndActiveStates();
-        initSpeechBubble();
-        initTiltAndScroll();
-    });
-} else {
+function bootApp() {
+    initBackgroundVideo();
     initAudioToggle();
     initDiscordModal();
     initHapticsAndActiveStates();
     initSpeechBubble();
+    initBackgroundWatermarkParallax();
     initTiltAndScroll();
+}
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', bootApp);
+} else {
+    bootApp();
 }
