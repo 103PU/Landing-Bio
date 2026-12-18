@@ -63,10 +63,10 @@ import { GLTFLoader } from './libs/GLTFLoader.js';
         100
     );
 
-    const getCameraZ = () => (isCompactViewport() ? 6.10 : 5.65);
+    const getCameraZ = () => (isCompactViewport() ? 4.85 : 4.55);
 
     const updateCameraPosition = () => {
-        camera.position.set(0, 0.08, getCameraZ());
+        camera.position.set(0, isCompactViewport() ? 0.04 : 0.08, getCameraZ());
     };
     updateCameraPosition();
 
@@ -81,7 +81,7 @@ import { GLTFLoader } from './libs/GLTFLoader.js';
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isCompactViewport() ? 1.5 : 2));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.08;
+    renderer.toneMappingExposure = 1.15;
 
     await yieldToMain();
 
@@ -102,37 +102,37 @@ import { GLTFLoader } from './libs/GLTFLoader.js';
         tex.needsUpdate = true;
     };
 
-    // --- 2. LIGHTING (4 Core Lights on Mobile/Tablet; +2 Accent Lights on Desktop) ---
-    const hemiLight = new THREE.HemisphereLight(0xf6f8ff, 0x262c42, 1.42);
-    hemiLight.position.set(0, 4, 1.5);
+    // --- 2. STUDIO LIGHTING (Tailored Suit Wool/Satin + Crisp Husky Fur Separation) ---
+    const hemiLight = new THREE.HemisphereLight(0xf6f9ff, 0x2d3a58, 1.55);
+    hemiLight.position.set(0, 4, 1.8);
     scene.add(hemiLight);
 
     // Key Light: Soft Warm-Neutral Portrait Key
-    const keyLight = new THREE.DirectionalLight(0xfffdf9, 1.32);
-    keyLight.position.set(2.2, 3.0, 4.4);
+    const keyLight = new THREE.DirectionalLight(0xfffdf9, 1.65);
+    keyLight.position.set(2.4, 3.2, 4.6);
     scene.add(keyLight);
 
-    // Soft Cool Fill Light (eliminates harsh terminator shadows across plush cheeks)
-    const fillLight = new THREE.DirectionalLight(0xdceaff, 0.82);
-    fillLight.position.set(-2.8, 1.2, 3.4);
+    // Soft Cool Fill Light (sculpts charcoal wool jacket, waistcoat, and fur contours)
+    const fillLight = new THREE.DirectionalLight(0xd8ebff, 0.96);
+    fillLight.position.set(-2.9, 1.4, 3.6);
     scene.add(fillLight);
 
-    // Rim Light 1: Soft Ice-Cyan Back Rim (strictly behind z=-4.8 to prevent cyan reflection inside front eyes)
-    const rimLight = new THREE.DirectionalLight(0xc8f6ff, 0.65);
-    rimLight.position.set(1.6, 1.8, -4.8);
+    // Rim Light 1: Crisp Ice-Cyan Back Rim (separates dark tailored suit shoulders cleanly from dark backdrop)
+    const rimLight = new THREE.DirectionalLight(0x52efff, 0.92);
+    rimLight.position.set(1.8, 2.0, -4.6);
     scene.add(rimLight);
 
     let kickRimLight = null;
     let cursorLight = null;
     if (!isCompactViewport()) {
-        // Rim Light 2: Soft Lavender-Purple Back Rim
-        kickRimLight = new THREE.DirectionalLight(0xb57cff, 0.36);
-        kickRimLight.position.set(-2.0, 1.0, -4.5);
+        // Rim Light 2: Soft Violet-Indigo Back Rim
+        kickRimLight = new THREE.DirectionalLight(0xa78bfa, 0.52);
+        kickRimLight.position.set(-2.2, 1.2, -4.4);
         scene.add(kickRimLight);
 
         // Soft neutral cursor follow light
-        cursorLight = new THREE.PointLight(0xffffff, 0.58, 8.5, 2);
-        cursorLight.position.set(0, 0.1, 2.8);
+        cursorLight = new THREE.PointLight(0xffffff, 0.62, 8.5, 2);
+        cursorLight.position.set(0, 0.15, 2.9);
         scene.add(cursorLight);
     }
 
@@ -144,8 +144,8 @@ import { GLTFLoader } from './libs/GLTFLoader.js';
     let currentScale = 0.05;
     mascotGroup.scale.setScalar(currentScale);
 
-    // --- 4. FLOATING CYBER EMBER PARTICLES ---
-    const particleCount = isCompactViewport() ? 60 : 140;
+    // --- 4. FLOATING CYBER EMBER PARTICLES (STRICTLY REAR HALO — NEVER OCCLUDES MASCOT FACE/SUIT) ---
+    const particleCount = isCompactViewport() ? 48 : 110;
     const particleGeo = new THREE.BufferGeometry();
     const particlePos = new Float32Array(particleCount * 3);
     const particleColors = new Float32Array(particleCount * 3);
@@ -155,13 +155,17 @@ import { GLTFLoader } from './libs/GLTFLoader.js';
     const cWhite = new THREE.Color(0xffffff);
 
     for (let i = 0; i < particleCount; i++) {
-        const theta = Math.random() * Math.PI * 2;
-        const phi = Math.acos(Math.random() * 2 - 1);
-        const dist = 1.8 + Math.random() * 2.5;
+        // Place particles in a soft backdrop halo behind the mascot (z in [-2.8, -0.75])
+        // with an outer ring margin so glowing orbs frame the silhouette without ever overlapping the Husky's face.
+        const angle = Math.random() * Math.PI * 2;
+        const radius = 0.72 + Math.random() * 1.95;
+        const xPos = Math.cos(angle) * radius * 0.92;
+        const yPos = Math.sin(angle) * radius * 1.15;
+        const zPos = -0.85 - Math.random() * 1.85;
 
-        particlePos[i * 3] = dist * Math.sin(phi) * Math.cos(theta);
-        particlePos[i * 3 + 1] = dist * Math.sin(phi) * Math.sin(theta);
-        particlePos[i * 3 + 2] = dist * Math.cos(phi) * 0.7;
+        particlePos[i * 3] = xPos;
+        particlePos[i * 3 + 1] = yPos;
+        particlePos[i * 3 + 2] = zPos;
 
         const randC = Math.random();
         const col = randC < 0.45 ? cCyan : randC < 0.8 ? cPurple : cWhite;
@@ -249,6 +253,7 @@ import { GLTFLoader } from './libs/GLTFLoader.js';
     let headGroup = null;
     let bodyGroup = null;
     let currentModelObject = null;
+    let baseSize = new THREE.Vector3(1, 1, 1);
     let baseMaxDim = 0;
     let isGltfMascot = false;
     let mascotMeshes = [];
@@ -266,8 +271,13 @@ import { GLTFLoader } from './libs/GLTFLoader.js';
         const camZ = getCameraZ();
         const visH = 2 * Math.tan(FOV_RAD * 0.5) * camZ;
         const visW = visH * aspect;
-        const targetDim = Math.min(visH * 0.80, visW * 0.80, 2.92);
-        currentModelObject.scale.setScalar(targetDim / baseMaxDim);
+        // Axis-aware frustum fit: clamp height against visH and width against visW independently
+        // so tall full-body silhouettes fill the showcase stage cleanly without artificial width shrink.
+        const fillRatio = isCompactViewport() ? 0.90 : 0.91;
+        const scaleY = (visH * fillRatio) / Math.max(baseSize.y, 0.001);
+        const scaleX = (visW * 0.86) / Math.max(baseSize.x, 0.001);
+        const fitScale = Math.min(scaleY, scaleX, 1.32);
+        currentModelObject.scale.setScalar(fitScale);
     };
 
     const attachBlinkShaderToMaterial = (mat) => {
@@ -362,7 +372,8 @@ import { GLTFLoader } from './libs/GLTFLoader.js';
         const size = box.getSize(new THREE.Vector3());
         obj.position.sub(center);
 
-        // Cache unscaled baseMaxDim and apply frustum-aware responsive scale
+        // Cache unscaled base dimensions and apply axis-aware frustum responsive scale
+        baseSize.copy(size);
         baseMaxDim = Math.max(size.x, size.y, size.z);
         applyResponsiveModelScale();
 
@@ -438,16 +449,22 @@ import { GLTFLoader } from './libs/GLTFLoader.js';
                         existingMat.map.flipY = false;
                         configureSmoothTexture(existingMat.map, true);
                     }
+                    if (existingMat.normalMap) {
+                        existingMat.normalMap.flipY = false;
+                        configureSmoothTexture(existingMat.normalMap, false);
+                    }
                     if (existingMat.roughnessMap) {
+                        existingMat.roughnessMap.flipY = false;
                         configureSmoothTexture(existingMat.roughnessMap, false);
                     }
                     if (existingMat.metalnessMap && existingMat.metalnessMap !== existingMat.roughnessMap) {
+                        existingMat.metalnessMap.flipY = false;
                         configureSmoothTexture(existingMat.metalnessMap, false);
                     }
                     if (isFurSubmesh) {
                         existingMat.emissive = new THREE.Color(0x161926);
                         existingMat.emissiveMap = existingMat.map || mascotColorTexGltf;
-                        existingMat.emissiveIntensity = 0.09;
+                        existingMat.emissiveIntensity = 0.08;
                     }
                     if (isFaceSubmesh) {
                         if (existingMat.map) {
@@ -537,6 +554,7 @@ import { GLTFLoader } from './libs/GLTFLoader.js';
         fallbackMesh.position.z = 0;
         if (currentModelObject) mascotGroup.remove(currentModelObject);
         currentModelObject = fallbackMesh;
+        baseSize.set(2.7, 2.7, 0.75);
         baseMaxDim = 2.7;
         applyResponsiveModelScale();
         isGltfMascot = false;
@@ -1210,10 +1228,10 @@ import { GLTFLoader } from './libs/GLTFLoader.js';
         const scrollParallaxY = (0.5 - scrollProgress) * 0.06;
         mascotGroup.position.y = basePosY + scrollParallaxY + Math.sin(time * 1.5) * 0.05 + danceBounceY;
 
-        // Drift Ember Particles + subtle counter-parallax
-        particles.rotation.y = time * 0.06;
-        particles.rotation.x = Math.sin(time * 0.04) * 0.1;
-        particles.position.y = (scrollProgress - 0.5) * 0.22;
+        // Drift Rear Halo Ember Particles smoothly behind mascot (keep Z strictly behind torso/face!)
+        particles.rotation.z = time * 0.045;
+        particles.position.x = Math.sin(time * 0.22) * 0.14;
+        particles.position.y = (scrollProgress - 0.5) * 0.18 + Math.cos(time * 0.18) * 0.08;
 
         // Animate Shockwave
         if (shockwaveActive) {

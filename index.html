@@ -2,11 +2,11 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>103_PU | Gaming Creator &amp; Streamer</title>
 
     <meta name="description" content="103_PU — Gaming Creator &amp; Developer. TikTok, Portfolio, YouTube, Discord, and Valorant Tweaks.">
-    <meta name="theme-color" content="#07090e">
+    <meta name="theme-color" content="#060913">
     <link rel="canonical" href="https://103punewbio.vercel.app/">
     <link rel="icon" href="./assets/avatar.jpg">
     <link rel="apple-touch-icon" href="./assets/avatar.jpg">
@@ -35,8 +35,8 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link id="google-fonts-css" rel="stylesheet" media="print" onload="this.media='all'"
-          href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Space+Mono:wght@400;700&display=swap">
-    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Space+Mono:wght@400;700&display=swap"></noscript>
+          href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=Space+Mono:wght@400;700&display=swap">
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=Space+Mono:wght@400;700&display=swap"></noscript>
 </head>
 
 <body class="is-loading">
@@ -52,56 +52,79 @@
         <button type="button" id="intro-skip" class="intro-skip">SKIP &rsaquo;</button>
     </div>
 
+    <!-- Living Ambient Backdrop (Desktop-only silent video + Cross-device Liquid Aurora & Ambient Bokeh Canvas) -->
     <div class="bg-video" aria-hidden="true"></div>
+    <div class="bg-aurora" aria-hidden="true">
+        <span class="aurora-orb aurora-orb--cyan"></span>
+        <span class="aurora-orb aurora-orb--cobalt"></span>
+        <span class="aurora-orb aurora-orb--violet"></span>
+        <span class="aurora-orb aurora-orb--rose"></span>
+    </div>
+    <canvas id="bg-ambient-canvas" class="bg-ambient-canvas" aria-hidden="true"></canvas>
     <audio id="bg-audio-player" loop preload="metadata">
         <source src="./assets/chill.mp3" type="audio/mpeg">
     </audio>
     <div class="bg-overlay" aria-hidden="true"></div>
-    <div class="bg-text-effect" aria-hidden="true">103_PU</div>
-    <div class="bg-particles" aria-hidden="true"></div>
     <div class="bg-gradient" aria-hidden="true"></div>
+    <div class="bg-particles" aria-hidden="true"></div>
+    <div class="bg-text-effect" aria-hidden="true">103_PU</div>
+
+    <!-- Floating Bottom-Right Liquid Glass Sound Overlay -->
+    <button id="audio-toggle-btn" class="audio-toggle-btn is-muted" type="button" aria-pressed="false" aria-label="Unmute background music" title="Unmute background music">
+        <span class="sound-wave" aria-hidden="true">
+            <span class="bar bar-1"></span>
+            <span class="bar bar-2"></span>
+            <span class="bar bar-3"></span>
+            <span class="bar bar-4"></span>
+        </span>
+        <svg class="audio-icon audio-icon--off" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" stroke="none"></polygon>
+            <line x1="22" y1="9" x2="16" y2="15"></line>
+            <line x1="16" y1="9" x2="22" y2="15"></line>
+        </svg>
+    </button>
 
     <div class="page-layout">
         <main id="main-content" class="main-wrapper">
             <div class="bento-grid">
 
                 <div class="card card--profile js-tilt">
-                    <button id="audio-toggle-btn" class="audio-toggle-btn is-muted" type="button" aria-pressed="false" aria-label="Unmute background music" title="Unmute background music">
-                        <svg class="audio-icon audio-icon--on" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" stroke="none"></polygon>
-                            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
-                            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
-                        </svg>
-                        <svg class="audio-icon audio-icon--off" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" stroke="none"></polygon>
-                            <line x1="22" y1="9" x2="16" y2="15"></line>
-                            <line x1="16" y1="9" x2="22" y2="15"></line>
-                        </svg>
-                    </button>
+                    <div class="shimmer-layer" aria-hidden="true"></div>
                     <div class="card__content">
                         <button type="button" class="profile-img-box" aria-label="Tap 103_PU mascot">
-                            <img src="./assets/avatar-256.webp" width="85" height="85"
-                                 onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 85 85%22%3E%3Crect width=%2285%22 height=%2285%22 rx=%2242.5%22 fill=%22%23131824%22/%3E%3Ctext x=%2250%25%22 y=%2254%25%22 text-anchor=%22middle%22 dominant-baseline=%22middle%22 fill=%22%2322d3ee%22 font-family=%22sans-serif%22 font-weight=%22800%22 font-size=%2222%22%3EPU%3C/text%3E%3C/svg%3E'"
+                            <img src="./assets/avatar-256.webp" width="88" height="88"
+                                 onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 88 88%22%3E%3Crect width=%2288%22 height=%2288%22 rx=%2244%22 fill=%22%23131824%22/%3E%3Ctext x=%2250%25%22 y=%2254%25%22 text-anchor=%22middle%22 dominant-baseline=%22middle%22 fill=%22%2322d3ee%22 font-family=%22sans-serif%22 font-weight=%22800%22 font-size=%2222%22%3EPU%3C/text%3E%3C/svg%3E'"
                                  alt="103_PU" class="profile-img">
                             <span class="status-indicator" aria-hidden="true"></span>
                         </button>
                         <div class="profile-info">
-                            <h1>103_PU</h1>
+                            <h1 class="glitch-text" data-text="103_PU">103_PU</h1>
                             <p class="profile-tag">Gaming Creator &amp; Streamer</p>
                         </div>
                     </div>
                 </div>
 
+                <!-- ZONE 1: SOCIAL MEDIA (Creator Broadcast / Cyber-Cyan Terminal Style) -->
                 <h2 class="section-title title-social">
-                    <span>Social Media</span>
+                    <span class="section-pill">
+                        <span class="section-prefix" aria-hidden="true">///</span>
+                        <span class="section-label">Social Media</span>
+                    </span>
                     <span class="line" aria-hidden="true"></span>
                 </h2>
 
-                <a href="https://www.tiktok.com/@103_pu_" target="_blank" rel="noopener noreferrer" class="card card--feature card--tiktok js-tilt">
+                <a href="https://www.tiktok.com/@103_pu_" target="_blank" rel="noopener noreferrer" class="card card--feature card--tiktok js-tilt" style="--stagger-idx: 1;">
+                    <span class="card-rim-glow" aria-hidden="true"></span>
+                    <div class="shimmer-layer shimmer-layer--subtle" aria-hidden="true"></div>
+                    <span class="card__bg-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" width="144" height="144" fill="currentColor">
+                            <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1v-3.5a6.37 6.37 0 0 0-.79-.05A6.34 6.34 0 0 0 3.15 15a6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.34-6.34V8.87a8.16 8.16 0 0 0 4.76 1.52v-3.4a4.85 4.85 0 0 1-1-.3Z"/>
+                        </svg>
+                    </span>
                     <div class="card__content">
                         <div class="card__header">
                             <span class="card__brand-icon" aria-hidden="true">
-                                <svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor">
+                                <svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor">
                                     <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1v-3.5a6.37 6.37 0 0 0-.79-.05A6.34 6.34 0 0 0 3.15 15a6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.34-6.34V8.87a8.16 8.16 0 0 0 4.76 1.52v-3.4a4.85 4.85 0 0 1-1-.3Z"/>
                                 </svg>
                             </span>
@@ -113,7 +136,7 @@
                                 <p>Highlights &amp; Clips</p>
                             </div>
                             <span class="card__arrow" aria-hidden="true">
-                                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                                     <line x1="5" y1="12" x2="19" y2="12"></line>
                                     <polyline points="12 5 19 12 12 19"></polyline>
                                 </svg>
@@ -122,11 +145,20 @@
                     </div>
                 </a>
 
-                <a href="https://portfolio.103pu.top" target="_blank" rel="noopener noreferrer" class="card card--feature card--portfolio js-tilt">
+                <a href="https://portfolio.103pu.top" target="_blank" rel="noopener noreferrer" class="card card--feature card--portfolio js-tilt" style="--stagger-idx: 2;">
+                    <span class="card-rim-glow" aria-hidden="true"></span>
+                    <div class="shimmer-layer shimmer-layer--subtle" aria-hidden="true"></div>
+                    <span class="card__bg-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" width="144" height="144" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="8 9 4 12 8 15"></polyline>
+                            <polyline points="16 9 20 12 16 15"></polyline>
+                            <line x1="13.5" y1="6.5" x2="10.5" y2="17.5"></line>
+                        </svg>
+                    </span>
                     <div class="card__content">
                         <div class="card__header">
                             <span class="card__brand-icon" aria-hidden="true">
-                                <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                                <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
                                     <polyline points="8 9 4 12 8 15"></polyline>
                                     <polyline points="16 9 20 12 16 15"></polyline>
                                     <line x1="13.5" y1="6.5" x2="10.5" y2="17.5"></line>
@@ -140,7 +172,7 @@
                                 <p>Projects &amp; Design Work</p>
                             </div>
                             <span class="card__arrow" aria-hidden="true">
-                                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                                     <line x1="5" y1="12" x2="19" y2="12"></line>
                                     <polyline points="12 5 19 12 12 19"></polyline>
                                 </svg>
@@ -149,12 +181,13 @@
                     </div>
                 </a>
 
-                <a href="https://www.youtube.com/@103PU?sub_confirmation=1" target="_blank" rel="noopener noreferrer" class="card card--square card--youtube-neon js-tilt">
+                <a href="https://www.youtube.com/@103PU?sub_confirmation=1" target="_blank" rel="noopener noreferrer" class="card card--square card--youtube-neon js-tilt" style="--stagger-idx: 3;">
+                    <span class="card-rim-glow" aria-hidden="true"></span>
                     <div class="card__content center-content">
-                        <div class="icon-wrapper" aria-hidden="true">
-                            <svg viewBox="0 0 32 32" width="44" height="44">
+                        <div class="icon-wrapper icon-pulse" aria-hidden="true">
+                            <svg viewBox="0 0 32 32" width="46" height="46">
                                 <path fill="currentColor" d="M29.4 9.7a3.55 3.55 0 0 0-2.5-2.5C24.7 6.6 16 6.6 16 6.6s-8.7 0-10.9.6a3.55 3.55 0 0 0-2.5 2.5C2 11.9 2 16 2 16s0 4.1.6 6.3a3.55 3.55 0 0 0 2.5 2.5c2.2.6 10.9.6 10.9.6s8.7 0 10.9-.6a3.55 3.55 0 0 0 2.5-2.5c.6-2.2.6-6.3.6-6.3s0-4.1-.6-6.3Z"/>
-                                <polygon fill="#0b0e16" points="13.2,20.1 20.5,16 13.2,11.9"/>
+                                <polygon fill="#090d16" points="13.2,20.1 20.5,16 13.2,11.9"/>
                             </svg>
                         </div>
                         <h3 class="card-title">YouTube</h3>
@@ -162,10 +195,11 @@
                     </div>
                 </a>
 
-                <a href="https://discord.com/invite/k3yUgsYVcB" target="_blank" rel="noopener noreferrer" class="card card--square card--discord js-tilt">
+                <a href="https://discord.com/invite/k3yUgsYVcB" target="_blank" rel="noopener noreferrer" class="card card--square card--discord js-tilt" style="--stagger-idx: 4;">
+                    <span class="card-rim-glow" aria-hidden="true"></span>
                     <div class="card__content center-content">
-                        <div class="icon-wrapper" aria-hidden="true">
-                            <svg viewBox="0 0 24 24" width="44" height="44" fill="currentColor">
+                        <div class="icon-wrapper icon-float" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="46" height="46" fill="currentColor">
                                 <path d="M20.32 4.37a19.79 19.79 0 0 0-4.89-1.52.07.07 0 0 0-.08.04c-.21.38-.44.87-.61 1.25a18.27 18.27 0 0 0-5.48 0c-.17-.39-.41-.87-.62-1.25a.08.08 0 0 0-.08-.04 19.74 19.74 0 0 0-4.88 1.52.07.07 0 0 0-.03.03C.53 9.04-.32 13.58.1 18.06a.08.08 0 0 0 .03.06 19.9 19.9 0 0 0 5.99 3.03.08.08 0 0 0 .08-.03c.46-.63.87-1.3 1.23-2a.08.08 0 0 0-.04-.11 13.1 13.1 0 0 1-1.87-.89.08.08 0 0 1-.01-.13c.13-.09.25-.19.37-.29a.08.08 0 0 1 .08-.01c3.93 1.79 8.18 1.79 12.06 0a.08.08 0 0 1 .08.01c.12.1.25.2.37.29a.08.08 0 0 1-.01.13c-.6.35-1.22.65-1.87.89a.08.08 0 0 0-.04.11c.36.7.78 1.37 1.22 2a.08.08 0 0 0 .09.03 19.83 19.83 0 0 0 6-3.03.08.08 0 0 0 .03-.06c.5-5.18-.84-9.68-3.55-13.66a.06.06 0 0 0-.03-.03ZM8.02 15.33c-1.18 0-2.16-1.08-2.16-2.42 0-1.33.96-2.42 2.16-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.34-.96 2.42-2.16 2.42Zm7.97 0c-1.18 0-2.16-1.08-2.16-2.42 0-1.33.96-2.42 2.16-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.34-.95 2.42-2.16 2.42Z"/>
                             </svg>
                         </div>
@@ -175,16 +209,21 @@
                     </div>
                 </a>
 
+                <!-- ZONE 2: VALORANT TOOLS (Overclocked Telemetry / Electric Violet-Rose Glow) -->
                 <h2 class="section-title title-val-tools">
-                    <span>Valorant Tools</span>
+                    <span class="section-pill">
+                        <span class="section-dot" aria-hidden="true"></span>
+                        <span class="section-label">Valorant Tools</span>
+                    </span>
                     <span class="line" aria-hidden="true"></span>
                 </h2>
 
-                <button type="button" id="val-tweaks-card" class="card card--square card--val-tweaks js-tilt" aria-haspopup="dialog" aria-controls="discord-modal">
+                <button type="button" id="val-tweaks-card" class="card card--square card--val-tweaks js-tilt" aria-haspopup="dialog" aria-controls="discord-modal" style="--stagger-idx: 5;">
+                    <span class="card-rim-glow" aria-hidden="true"></span>
                     <div class="card__content center-content">
-                        <div class="icon-wrapper" aria-hidden="true">
-                            <svg viewBox="0 0 32 32" width="42" height="42" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                                <rect x="4" y="4" width="24" height="24" rx="7" fill="rgba(244, 63, 94, 0.14)" stroke="rgba(244, 63, 94, 0.5)"></rect>
+                        <div class="icon-wrapper icon-pulse" aria-hidden="true">
+                            <svg viewBox="0 0 32 32" width="44" height="44" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="4" y="4" width="24" height="24" rx="7" fill="rgba(244, 63, 94, 0.16)" stroke="rgba(244, 63, 94, 0.65)"></rect>
                                 <path d="M17.5 8.5L11.5 17H16L14.5 23.5L20.5 15H16L17.5 8.5Z" fill="currentColor" stroke="none"></path>
                             </svg>
                         </div>
@@ -193,11 +232,12 @@
                     </div>
                 </button>
 
-                <a href="https://103pu.top/" target="_blank" rel="noopener noreferrer" class="card card--square card--license js-tilt">
+                <a href="https://103pu.top/" target="_blank" rel="noopener noreferrer" class="card card--square card--license js-tilt" style="--stagger-idx: 6;">
+                    <span class="card-rim-glow" aria-hidden="true"></span>
                     <div class="card__content center-content">
-                        <div class="icon-wrapper" aria-hidden="true">
-                            <svg viewBox="0 0 32 32" width="42" height="42" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                                <circle cx="11.5" cy="14" r="5" fill="rgba(52, 211, 153, 0.14)"></circle>
+                        <div class="icon-wrapper icon-float" aria-hidden="true">
+                            <svg viewBox="0 0 32 32" width="44" height="44" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="11.5" cy="14" r="5" fill="rgba(52, 211, 153, 0.16)"></circle>
                                 <path d="M15.8 16.5L25 25.5"></path>
                                 <path d="M21.5 22L24 19.5"></path>
                                 <path d="M24 24.5L26.5 22"></path>
@@ -208,21 +248,29 @@
                     </div>
                 </a>
 
+                <!-- ZONE 3: GAME ZONE (Esports Arcade Tactical HUD / Crimson Glitch) -->
                 <h2 class="section-title title-game">
-                    <span>Game Zone</span>
+                    <span class="section-pill">
+                        <span class="section-pill-inner">
+                            <span class="section-bracket" aria-hidden="true">[</span>
+                            <span class="section-label">Game Zone</span>
+                            <span class="section-bracket" aria-hidden="true">]</span>
+                        </span>
+                    </span>
                     <span class="line" aria-hidden="true"></span>
                 </h2>
 
-                <a href="https://valorant.vnggames.com/vi-vn/fps-phong-may/" target="_blank" rel="noopener noreferrer" class="card card--wide card--valorant js-tilt">
+                <a href="https://valorant.vnggames.com/vi-vn/fps-phong-may/" target="_blank" rel="noopener noreferrer" class="card card--wide card--valorant js-tilt" style="--stagger-idx: 7;">
                     <div class="card__bg-glow-val" aria-hidden="true"></div>
+                    <div class="val-scanline" aria-hidden="true"></div>
                     <div class="card__content row-content">
                         <div class="valorant-logo-box" aria-hidden="true">
-                            <svg class="val-svg" viewBox="0 0 24 24" width="40" height="40" fill="currentColor">
+                            <svg class="val-svg" viewBox="0 0 24 24" width="42" height="42" fill="currentColor">
                                 <path d="M2 4v8.2l7.4 9.3h4.9L2 4zM22 4v8.2l-3.8 4.8h-4.9L22 4z"/>
                             </svg>
                         </div>
                         <div class="text-box">
-                            <h3>Valorant</h3>
+                            <h3 class="valorant-title">VALORANT</h3>
                             <p>VNG Games</p>
                         </div>
                         <div class="action-box val-arrow" aria-hidden="true">
@@ -237,10 +285,11 @@
                     </div>
                 </a>
 
-                <a href="https://www.roblox.com/users/3889143682/profile" target="_blank" rel="noopener noreferrer" class="card card--square card--roblox js-tilt">
+                <a href="https://www.roblox.com/users/3889143682/profile" target="_blank" rel="noopener noreferrer" class="card card--square card--roblox js-tilt" style="--stagger-idx: 8;">
+                    <span class="card-rim-glow" aria-hidden="true"></span>
                     <div class="card__content center-content">
-                        <div class="icon-wrapper" aria-hidden="true">
-                            <svg viewBox="0 0 32 32" width="42" height="42" fill="currentColor">
+                        <div class="icon-wrapper icon-bounce-block" aria-hidden="true">
+                            <svg viewBox="0 0 32 32" width="44" height="44" fill="currentColor">
                                 <path fill-rule="evenodd" clip-rule="evenodd" transform="rotate(-15 16 16)" d="M5.5 5.5H26.5V26.5H5.5V5.5ZM13.2 13.2V18.8H18.8V13.2H13.2Z"/>
                             </svg>
                         </div>
@@ -249,29 +298,34 @@
                     </div>
                 </a>
 
-                <a href="https://zingspeedm.vnggames.com/" target="_blank" rel="noopener noreferrer" class="card card--square card--zingspeed js-tilt">
+                <a href="https://zingspeedm.vnggames.com/" target="_blank" rel="noopener noreferrer" class="card card--square card--zingspeed js-tilt" style="--stagger-idx: 9;">
+                    <span class="card-rim-glow" aria-hidden="true"></span>
+                    <div class="speed-lines" aria-hidden="true"></div>
                     <div class="card__content center-content">
-                        <div class="icon-wrapper" aria-hidden="true">
-                            <svg viewBox="0 0 32 32" width="42" height="42" fill="none">
-                                <rect x="3" y="3" width="26" height="26" rx="7" fill="rgba(245, 158, 11, 0.14)" stroke="rgba(245, 158, 11, 0.55)" stroke-width="1.8"/>
-                                <circle cx="16" cy="16" r="7.5" stroke="currentColor" stroke-width="2.4"/>
-                                <circle cx="16" cy="16" r="2.2" fill="currentColor"/>
-                                <path d="M16 8.5v5.3M9.5 19.5l4.6-2.5M22.5 19.5l-4.6-2.5" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/>
-                            </svg>
+                        <div class="icon-wrapper icon-drift">
+                            <img src="./assets/zingspeed-icon.webp" width="56" height="56" loading="lazy" decoding="async"
+                                 alt="ZingSpeed Mobile VNG official icon" class="game-logo-img">
                         </div>
                         <h3 class="card-title">ZingSpeed</h3>
                         <p class="card-sub">Mobile Racing</p>
                     </div>
                 </a>
 
+                <!-- ZONE 4: MORE LINKS (Liquid Chrome / Editorial Silver-Pearl Breathing Style) -->
                 <h2 class="section-title title-others">
-                    <span>More Links</span>
+                    <span class="section-pill">
+                        <span class="section-prefix" aria-hidden="true">::</span>
+                        <span class="section-label">More Links</span>
+                        <span class="section-prefix" aria-hidden="true">::</span>
+                    </span>
                     <span class="line" aria-hidden="true"></span>
                 </h2>
 
-                <a href="https://beacons.ai/103_pu/" target="_blank" rel="noopener noreferrer" class="card card--wide card--beacons js-tilt">
+                <a href="https://beacons.ai/103_pu/" target="_blank" rel="noopener noreferrer" class="card card--wide card--beacons js-tilt" style="--stagger-idx: 10;">
+                    <span class="card-rim-glow" aria-hidden="true"></span>
+                    <div class="shimmer-layer shimmer-layer--subtle" aria-hidden="true"></div>
                     <div class="card__content row-content">
-                        <div class="icon-box-small" aria-hidden="true">
+                        <div class="icon-box-small icon-beacons-dots" aria-hidden="true">
                             <svg viewBox="0 0 32 32" width="24" height="24" fill="#f8fafc">
                                 <circle cx="11" cy="10.5" r="3.6"/>
                                 <circle cx="21" cy="12" r="2.6"/>
@@ -378,7 +432,7 @@
             interactionEvents.forEach((ev) => {
                 window.addEventListener(ev, loadBg3D, { once: true, passive: true });
             });
-            fallbackTimer = setTimeout(loadBg3D, 3200);
+            fallbackTimer = setTimeout(loadBg3D, 2400);
         };
 
         scheduleLoadBg3D();

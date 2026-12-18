@@ -120,7 +120,171 @@ function initBackgroundVideo() {
     addListener(motionMedia);
 }
 
-// --- 3. AUDIO PLAYER & PROFILE-ANCHORED TOGGLE ---
+// --- 2B. CROSS-DEVICE LIVING AMBIENT BACKDROP CANVAS (PRE-RENDERED BOKEH SPRITES, ZERO MOBILE VIDEO POPUP) ---
+function initAmbientBackdropCanvas() {
+    const canvas = document.getElementById('bg-ambient-canvas');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const motionMedia = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let rafId = null;
+    let width = 0;
+    let height = 0;
+    let dpr = 1;
+    let isVisible = !document.hidden;
+    let lastFrame = 0;
+    let scrollFactor = 0;
+
+    const palette = [
+        { r: 0, g: 242, b: 234 },
+        { r: 56, g: 189, b: 248 },
+        { r: 129, g: 140, b: 248 },
+        { r: 192, g: 132, b: 252 },
+        { r: 244, g: 114, b: 182 },
+        { r: 248, g: 250, b: 252 }
+    ];
+
+    // Pre-render soft radial bokeh sprites ONCE (eliminates per-frame createRadialGradient overhead)
+    const bokehSprites = palette.map((col) => {
+        const off = document.createElement('canvas');
+        off.width = 64;
+        off.height = 64;
+        const octx = off.getContext('2d');
+        if (octx) {
+            const g = octx.createRadialGradient(32, 32, 0, 32, 32, 32);
+            g.addColorStop(0, `rgba(${col.r}, ${col.g}, ${col.b}, 1)`);
+            g.addColorStop(0.45, `rgba(${col.r}, ${col.g}, ${col.b}, 0.42)`);
+            g.addColorStop(0.78, `rgba(${col.r}, ${col.g}, ${col.b}, 0.10)`);
+            g.addColorStop(1, `rgba(${col.r}, ${col.g}, ${col.b}, 0)`);
+            octx.fillStyle = g;
+            octx.fillRect(0, 0, 64, 64);
+        }
+        return off;
+    });
+
+    let motes = [];
+    const buildMotes = () => {
+        const isCompact = window.innerWidth < 1024;
+        const count = isCompact ? 38 : 54;
+        const bokehRatio = isCompact ? 0.34 : 0.24;
+        motes = Array.from({ length: count }, (_, i) => {
+            const isBokeh = i < Math.floor(count * bokehRatio);
+            const colIdx = i % palette.length;
+            const col = palette[colIdx];
+            return {
+                x: Math.random() * width,
+                y: Math.random() * height,
+                vx: (Math.random() - 0.5) * (isBokeh ? 0.22 : 0.32),
+                vy: -(0.14 + Math.random() * (isBokeh ? 0.22 : 0.36)),
+                radius: isBokeh
+                    ? (isCompact ? (32 + Math.random() * 54) : (24 + Math.random() * 44))
+                    : (1.1 + Math.random() * 2.1),
+                alpha: isBokeh
+                    ? (isCompact ? (0.14 + Math.random() * 0.14) : (0.075 + Math.random() * 0.08))
+                    : (0.32 + Math.random() * 0.46),
+                phase: Math.random() * Math.PI * 2,
+                twinkleSpeed: 0.009 + Math.random() * 0.018,
+                isBokeh,
+                colIdx,
+                col
+            };
+        });
+    };
+
+    const resize = () => {
+        width = Math.max(1, window.innerWidth);
+        height = Math.max(1, window.innerHeight);
+        dpr = Math.min(window.devicePixelRatio || 1, window.innerWidth < 900 ? 1.2 : 1.5);
+        canvas.width = Math.round(width * dpr);
+        canvas.height = Math.round(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        buildMotes();
+    };
+
+    const draw = (now) => {
+        if (!isVisible || motionMedia.matches) {
+            rafId = null;
+            return;
+        }
+        rafId = requestAnimationFrame(draw);
+
+        const minMs = window.innerWidth < 900 ? 33 : 20;
+        if (lastFrame && now - lastFrame < minMs) return;
+        const dtScale = lastFrame ? Math.min(2.2, (now - lastFrame) / 16.67) : 1;
+        lastFrame = now;
+
+        ctx.clearRect(0, 0, width, height);
+
+        for (let i = 0; i < motes.length; i++) {
+            const m = motes[i];
+            m.phase += m.twinkleSpeed * dtScale;
+            m.x += (m.vx + Math.sin(m.phase * 0.7) * 0.14) * dtScale;
+            m.y += m.vy * dtScale;
+
+            const pad = m.isBokeh ? m.radius * 1.3 : 12;
+            if (m.y < -pad) {
+                m.y = height + pad;
+                m.x = Math.random() * width;
+            }
+            if (m.x < -pad) m.x = width + pad;
+            if (m.x > width + pad) m.x = -pad;
+
+            const pulse = 0.68 + 0.32 * Math.sin(m.phase);
+            const drawY = m.y + scrollFactor * (m.isBokeh ? -32 : -14);
+            const a = m.alpha * pulse;
+
+            if (m.isBokeh) {
+                const size = m.radius * 2;
+                ctx.globalAlpha = a;
+                ctx.drawImage(bokehSprites[m.colIdx], m.x - m.radius, drawY - m.radius, size, size);
+            } else {
+                ctx.globalAlpha = 1;
+                ctx.fillStyle = `rgba(${m.col.r}, ${m.col.g}, ${m.col.b}, ${a.toFixed(3)})`;
+                ctx.beginPath();
+                ctx.arc(m.x, drawY, m.radius, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+        ctx.globalAlpha = 1;
+    };
+
+    const syncLoop = () => {
+        const saveData = Boolean(navigator.connection && navigator.connection.saveData);
+        if (motionMedia.matches || saveData || !isVisible) {
+            if (rafId !== null) {
+                cancelAnimationFrame(rafId);
+                rafId = null;
+            }
+            if (motionMedia.matches) ctx.clearRect(0, 0, width, height);
+            return;
+        }
+        if (rafId === null) {
+            lastFrame = 0;
+            rafId = requestAnimationFrame(draw);
+        }
+    };
+
+    resize();
+    window.addEventListener('resize', resize, { passive: true });
+    window.addEventListener('scroll', () => {
+        const maxS = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        scrollFactor = Math.min(1, Math.max(0, window.scrollY / maxS)) - 0.5;
+    }, { passive: true });
+    document.addEventListener('visibilitychange', () => {
+        isVisible = !document.hidden;
+        syncLoop();
+    });
+    if (typeof motionMedia.addEventListener === 'function') {
+        motionMedia.addEventListener('change', syncLoop);
+    } else if (typeof motionMedia.addListener === 'function') {
+        motionMedia.addListener(syncLoop);
+    }
+
+    syncLoop();
+}
+
+// --- 3. AUDIO PLAYER & BOTTOM-CORNER LIQUID GLASS OVERLAY TOGGLE ---
 function initAudioToggle() {
     const audio = document.getElementById('bg-audio-player');
     const toggleBtn = document.getElementById('audio-toggle-btn');
@@ -191,6 +355,7 @@ function initDiscordModal() {
     const joinBtn = document.getElementById('discord-modal-join');
     const mainContent = document.getElementById('main-content');
     const mascotColumn = document.querySelector('.mascot-column');
+    const audioToggleBtn = document.getElementById('audio-toggle-btn');
     const speechBubble = document.getElementById('mascot-speech-bubble');
 
     let hideTimer = null;
@@ -200,6 +365,7 @@ function initDiscordModal() {
     const setBackgroundInert = (inertState) => {
         if (mainContent) mainContent.inert = inertState;
         if (mascotColumn) mascotColumn.inert = inertState;
+        if (audioToggleBtn) audioToggleBtn.inert = inertState;
     };
 
     const showModal = (e) => {
@@ -639,17 +805,24 @@ function initTiltAndScroll() {
         if (motionQuery.matches || !card.classList.contains('in-view')) return;
         card.classList.add('is-tilting');
         const cardRect = card.getBoundingClientRect();
+        const relX = e.clientX - cardRect.left;
+        const relY = e.clientY - cardRect.top;
         const centerX = cardRect.left + cardRect.width / 2;
         const centerY = cardRect.top + cardRect.height / 2;
-        const rotateX = -((e.clientY - centerY) / 36);
-        const rotateY = ((e.clientX - centerX) / 36);
+        const rotateX = -((e.clientY - centerY) / 34);
+        const rotateY = ((e.clientX - centerX) / 34);
 
-        card.style.transform = `perspective(1000px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) translateY(-4px) scale(1.02)`;
+        // Drive Apple Liquid Glass pointer-tracking refraction glare
+        card.style.setProperty('--mx', `${relX.toFixed(1)}px`);
+        card.style.setProperty('--my', `${relY.toFixed(1)}px`);
+        card.style.transform = `perspective(1000px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) translateY(-5px) scale(1.022)`;
     };
 
     const resetTilt = (card) => {
         card.classList.remove('is-tilting');
         card.style.transform = '';
+        card.style.removeProperty('--mx');
+        card.style.removeProperty('--my');
     };
 
     if (window.matchMedia('(hover: hover)').matches) {
@@ -661,14 +834,24 @@ function initTiltAndScroll() {
 
     const observerOptions = {
         threshold: 0.0075,
-        rootMargin: '10px'
+        rootMargin: '14px'
     };
 
     const observer = new IntersectionObserver((entries) => {
+        let batchIndex = 0;
         entries.forEach((entry) => {
             if (!entry.isIntersecting) return;
-            entry.target.classList.add('in-view');
-            observer.unobserve(entry.target);
+            const target = entry.target;
+            const delayMs = motionQuery.matches ? 0 : Math.min(batchIndex * 55, 220);
+            batchIndex++;
+            if (delayMs > 0 && !target.classList.contains('card--profile')) {
+                target.style.transitionDelay = `${delayMs}ms`;
+                setTimeout(() => {
+                    target.style.transitionDelay = '';
+                }, delayMs + 680);
+            }
+            target.classList.add('in-view');
+            observer.unobserve(target);
         });
     }, observerOptions);
 
@@ -680,6 +863,7 @@ function initTiltAndScroll() {
 // Initialize all features once DOM is ready
 function bootApp() {
     initBackgroundVideo();
+    initAmbientBackdropCanvas();
     initAudioToggle();
     initDiscordModal();
     initHapticsAndActiveStates();
