@@ -367,7 +367,7 @@ textarea {
     order: -1;
     position: relative;
     width: 100%;
-    padding-bottom: 66px;
+    padding-bottom: 88px;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -1724,6 +1724,14 @@ body:not(.is-loading) .bg-3d-canvas.is-ready {
 @media (max-width: 600px) {
     body {
         padding: 12px 16px calc(92px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .mascot-column {
+        padding-bottom: 96px;
+    }
+
+    .mascot-stage {
+        height: clamp(300px, 42dvh, 380px);
     }
 
     .page-layout {

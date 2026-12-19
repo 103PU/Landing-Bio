@@ -9,12 +9,25 @@ shading, 2x supersampled curved lash rendering with outer corner flick,
 and strict pre/post-render confidence verification (threshold >= 0.90).
 """
 
+from __future__ import annotations
+
+import sys
+
+sys.dont_write_bytecode = True
+
 import math
 import os
 import shutil
-import sys
 import numpy as np
-from PIL import Image, ImageDraw, ImageFilter
+
+try:
+    from PIL import Image, ImageDraw, ImageFilter
+    _HAS_PIL = True
+except ImportError:
+    Image = None  # type: ignore[assignment]
+    ImageDraw = None  # type: ignore[assignment]
+    ImageFilter = None  # type: ignore[assignment]
+    _HAS_PIL = False
 
 ASSETS_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "assets"))
 SOURCE_TEXTURE = os.path.join(ASSETS_DIR, "husky_cutout.png")
@@ -237,6 +250,18 @@ def verify_post_render(orig_arr: np.ndarray, out_arr: np.ndarray, left_box: dict
 
 def main() -> None:
     print("[INFO] Starting generate_blink.py (V3 Socket-Matched Bezier)...")
+    if not _HAS_PIL or Image is None:
+        print(
+            "[INFO] Legacy 2D cutout utility requires Pillow (PIL), which is not installed in this environment. "
+            "Skipping 2D regeneration; existing blink assets remain intact."
+        )
+        if os.path.exists(HEAD_BLINK_WEBP):
+            print(
+                f"[INFO] Preserved legacy head blink WebP -> "
+                f"{HEAD_BLINK_WEBP} ({os.path.getsize(HEAD_BLINK_WEBP):,} bytes)"
+            )
+        return
+
     if not os.path.exists(SOURCE_TEXTURE):
         safe_fallback(f"Source texture missing at {SOURCE_TEXTURE}")
 
@@ -273,24 +298,12 @@ def main() -> None:
             raise ValueError(f"Saved output format mismatch: {verify_img.size} {verify_img.mode}")
         print(f"[SUCCESS] Verified closed-eyes texture saved to {OUTPUT_TEXTURE}")
 
-        # Also bake 1024x1024 equirectangular WebP blink texture matching HeadFace
-        try:
-            script_dir = os.path.dirname(os.path.abspath(__file__))
-            if script_dir not in sys.path:
-                sys.path.insert(0, script_dir)
-            from build_husky_glb import bake_head_equirect_textures
-
-            blink_rgba = np.asarray(blink_img, dtype=np.uint8)
-            head_blink_img, _ = bake_head_equirect_textures(
-                blink_rgba, tex_size=HEAD_BLINK_TEX_SIZE, include_roughness=False
-            )
-            head_blink_img.save(HEAD_BLINK_WEBP, format="WEBP", quality=HEAD_BLINK_WEBP_QUALITY, method=6)
+        # Keep existing legacy equirectangular WebP blink texture intact on disk for 2.5D/legacy fallback
+        if os.path.exists(HEAD_BLINK_WEBP):
             print(
-                f"[SUCCESS] Baked {HEAD_BLINK_TEX_SIZE}x{HEAD_BLINK_TEX_SIZE} head blink WebP -> "
+                f"[INFO] Preserved legacy head blink WebP -> "
                 f"{HEAD_BLINK_WEBP} ({os.path.getsize(HEAD_BLINK_WEBP):,} bytes)"
             )
-        except Exception as bake_exc:
-            print(f"[WARN] Could not bake {HEAD_BLINK_WEBP}: {bake_exc}")
     except Exception as exc:
         safe_fallback(f"Unexpected error in generate_blink.py: {exc}")
 

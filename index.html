@@ -432,7 +432,7 @@
             interactionEvents.forEach((ev) => {
                 window.addEventListener(ev, loadBg3D, { once: true, passive: true });
             });
-            fallbackTimer = setTimeout(loadBg3D, 2400);
+            fallbackTimer = setTimeout(loadBg3D, 800);
         };
 
         scheduleLoadBg3D();

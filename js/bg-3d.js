@@ -51,8 +51,8 @@ import { GLTFLoader } from './libs/GLTFLoader.js';
     // --- 1. SCENE, CAMERA, RENDERER (CHUNKED / YIELDING INIT) ---
     const scene = new THREE.Scene();
 
-    // Portrait focal length (33 deg FOV) prevents wide-angle fisheye distortion on the 3D face
-    const FOV_DEG = 33;
+    // Portrait focal length (32 deg FOV) prevents wide-angle fisheye distortion on the 3D face
+    const FOV_DEG = 32;
     const FOV_RAD = THREE.MathUtils.degToRad(FOV_DEG);
     const initialSize = getStageSize();
     const isCompactViewport = () => window.innerWidth < 1180;
@@ -66,7 +66,7 @@ import { GLTFLoader } from './libs/GLTFLoader.js';
     const getCameraZ = () => (isCompactViewport() ? 4.85 : 4.55);
 
     const updateCameraPosition = () => {
-        camera.position.set(0, isCompactViewport() ? 0.04 : 0.08, getCameraZ());
+        camera.position.set(0, 0.0, getCameraZ());
     };
     updateCameraPosition();
 
@@ -81,7 +81,7 @@ import { GLTFLoader } from './libs/GLTFLoader.js';
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isCompactViewport() ? 1.5 : 2));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.15;
+    renderer.toneMappingExposure = 1.08;
 
     await yieldToMain();
 
@@ -102,36 +102,78 @@ import { GLTFLoader } from './libs/GLTFLoader.js';
         tex.needsUpdate = true;
     };
 
-    // --- 2. STUDIO LIGHTING (Tailored Suit Wool/Satin + Crisp Husky Fur Separation) ---
-    const hemiLight = new THREE.HemisphereLight(0xf6f9ff, 0x2d3a58, 1.55);
+    // --- 2. STUDIO PMREM ENVIRONMENT & 3-POINT + DUAL-RIM LIGHTING ---
+    // Lightweight offline studio softbox cubemap (no external .hdr fetch; calibrated for r160)
+    const buildStudioEnvironment = () => {
+        const pmremGenerator = new THREE.PMREMGenerator(renderer);
+        const envScene = new THREE.Scene();
+        envScene.background = new THREE.Color(0x0b101d);
+
+        const tempDisposables = [];
+        const addSoftboxCard = (colorHex, intensity, w, h, pos, lookAt) => {
+            const geo = new THREE.PlaneGeometry(w, h);
+            const mat = new THREE.MeshBasicMaterial({
+                color: new THREE.Color(colorHex).multiplyScalar(intensity),
+                side: THREE.DoubleSide
+            });
+            const mesh = new THREE.Mesh(geo, mat);
+            mesh.position.set(pos[0], pos[1], pos[2]);
+            mesh.lookAt(lookAt[0], lookAt[1], lookAt[2]);
+            envScene.add(mesh);
+            tempDisposables.push(geo, mat);
+        };
+
+        // Overhead softbox, warm key card, cool fill card, subtle cool-ice rim card, soft studio floor bounce
+        addSoftboxCard(0xffffff, 2.2, 8, 5, [0, 7, 1.5], [0, 0, 0]);
+        addSoftboxCard(0xfff6eb, 2.0, 5, 6, [5, 2.5, 4.5], [0, 0, 0]);
+        addSoftboxCard(0xd2e4ff, 1.2, 5, 6, [-5.5, 1.8, 3.5], [0, 0, 0]);
+        addSoftboxCard(0xb8ebff, 0.95, 4, 5, [2.8, 2.5, -5.5], [0, 0, 0]);
+        addSoftboxCard(0x2c374f, 0.78, 10, 10, [0, -6, 0], [0, 0, 0]);
+
+        const envRT = pmremGenerator.fromScene(envScene, 0.04);
+        scene.environment = envRT.texture;
+
+        for (let i = 0; i < tempDisposables.length; i++) {
+            tempDisposables[i].dispose();
+        }
+        pmremGenerator.dispose();
+    };
+    buildStudioEnvironment();
+
+    const hemiLight = new THREE.HemisphereLight(0xf0f5ff, 0x3b4860, 0.62);
     hemiLight.position.set(0, 4, 1.8);
     scene.add(hemiLight);
 
-    // Key Light: Soft Warm-Neutral Portrait Key
-    const keyLight = new THREE.DirectionalLight(0xfffdf9, 1.65);
-    keyLight.position.set(2.4, 3.2, 4.6);
+    // Key Light: Warm-Neutral Portrait Key (~2.6:1 key-to-fill ratio to carve planes cleanly)
+    const keyLight = new THREE.DirectionalLight(0xfff7ee, 2.25);
+    keyLight.position.set(2.6, 3.0, 4.2);
     scene.add(keyLight);
 
-    // Soft Cool Fill Light (sculpts charcoal wool jacket, waistcoat, and fur contours)
-    const fillLight = new THREE.DirectionalLight(0xd8ebff, 0.96);
-    fillLight.position.set(-2.9, 1.4, 3.6);
+    // Cool Fill Light (lifts shadow detail & chin underside without flattening facial/lapel planes)
+    const fillLight = new THREE.DirectionalLight(0xd2e4ff, 0.88);
+    fillLight.position.set(-2.8, 0.6, 3.6);
     scene.add(fillLight);
 
-    // Rim Light 1: Crisp Ice-Cyan Back Rim (separates dark tailored suit shoulders cleanly from dark backdrop)
-    const rimLight = new THREE.DirectionalLight(0x52efff, 0.92);
-    rimLight.position.set(1.8, 2.0, -4.6);
+    // Subtle Portrait Silver Reflector Bounce (softens under-chin & lapel roll shadows like studio photography)
+    const chinBounceLight = new THREE.DirectionalLight(0xdbe6f6, 0.34);
+    chinBounceLight.position.set(0.2, -2.4, 3.4);
+    scene.add(chinBounceLight);
+
+    // Rim Light 1: Subtle Studio Cool-Ice Back Rim (separates dark tailored suit & ears without neon leather glare)
+    const rimLight = new THREE.DirectionalLight(0xa6e4ff, 0.95);
+    rimLight.position.set(2.0, 2.2, -4.2);
     scene.add(rimLight);
 
     let kickRimLight = null;
     let cursorLight = null;
     if (!isCompactViewport()) {
-        // Rim Light 2: Soft Violet-Indigo Back Rim
-        kickRimLight = new THREE.DirectionalLight(0xa78bfa, 0.52);
-        kickRimLight.position.set(-2.2, 1.2, -4.4);
+        // Rim Light 2: Soft Lavender-Slate Back Rim
+        kickRimLight = new THREE.DirectionalLight(0xbcb8e6, 0.55);
+        kickRimLight.position.set(-2.2, 1.4, -4.0);
         scene.add(kickRimLight);
 
-        // Soft neutral cursor follow light
-        cursorLight = new THREE.PointLight(0xffffff, 0.62, 8.5, 2);
+        // Subtle interactive cursor follow light
+        cursorLight = new THREE.PointLight(0xffffff, 0.45, 7.5, 2);
         cursorLight.position.set(0, 0.15, 2.9);
         scene.add(cursorLight);
     }
@@ -141,7 +183,7 @@ import { GLTFLoader } from './libs/GLTFLoader.js';
     scene.add(mascotGroup);
 
     let targetScale = 1.0;
-    let currentScale = 0.05;
+    let currentScale = 0.75;
     mascotGroup.scale.setScalar(currentScale);
 
     // --- 4. FLOATING CYBER EMBER PARTICLES (STRICTLY REAR HALO — NEVER OCCLUDES MASCOT FACE/SUIT) ---
@@ -155,12 +197,13 @@ import { GLTFLoader } from './libs/GLTFLoader.js';
     const cWhite = new THREE.Color(0xffffff);
 
     for (let i = 0; i < particleCount; i++) {
-        // Place particles in a soft backdrop halo behind the mascot (z in [-2.8, -0.75])
-        // with an outer ring margin so glowing orbs frame the silhouette without ever overlapping the Husky's face.
+        // Place particles in a soft backdrop halo behind the mascot (z in [-2.7, -0.85])
+        // strictly inside the stage frustum (accounting for rotation.z and ±0.17 drift)
+        // so glowing orbs frame the silhouette without overlapping the Husky or clipping borders.
         const angle = Math.random() * Math.PI * 2;
-        const radius = 0.72 + Math.random() * 1.95;
-        const xPos = Math.cos(angle) * radius * 0.92;
-        const yPos = Math.sin(angle) * radius * 1.15;
+        const radius = 0.66 + Math.random() * 0.60;
+        const xPos = Math.cos(angle) * radius * 0.82;
+        const yPos = Math.sin(angle) * radius * 0.88;
         const zPos = -0.85 - Math.random() * 1.85;
 
         particlePos[i * 3] = xPos;
@@ -258,6 +301,8 @@ import { GLTFLoader } from './libs/GLTFLoader.js';
     let isGltfMascot = false;
     let mascotMeshes = [];
     let faceMeshes = [];
+    let blinkMorphMeshes = [];
+    let hasMorphBlink = false;
 
     const blinkUniforms = {
         uBlink: { value: 0.0 },
@@ -271,9 +316,8 @@ import { GLTFLoader } from './libs/GLTFLoader.js';
         const camZ = getCameraZ();
         const visH = 2 * Math.tan(FOV_RAD * 0.5) * camZ;
         const visW = visH * aspect;
-        // Axis-aware frustum fit: clamp height against visH and width against visW independently
-        // so tall full-body silhouettes fill the showcase stage cleanly without artificial width shrink.
-        const fillRatio = isCompactViewport() ? 0.90 : 0.91;
+        // Axis-aware frustum fit with headroom margin for hover (1.05x), bob, scroll & dance bounce
+        const fillRatio = 0.76;
         const scaleY = (visH * fillRatio) / Math.max(baseSize.y, 0.001);
         const scaleX = (visW * 0.86) / Math.max(baseSize.x, 0.001);
         const fitScale = Math.min(scaleY, scaleX, 1.32);
@@ -364,6 +408,8 @@ import { GLTFLoader } from './libs/GLTFLoader.js';
         isGltfMascot = true;
         mascotMeshes = [];
         faceMeshes = [];
+        blinkMorphMeshes = [];
+        hasMorphBlink = false;
         mascotOpenFaceTex = null;
 
         // Auto-center pivot to (0, 0, 0)
@@ -378,6 +424,7 @@ import { GLTFLoader } from './libs/GLTFLoader.js';
         applyResponsiveModelScale();
 
         let canonicalMat = null;
+        const faceMatCandidates = [];
 
         // Search for named HeadGroup / BodyGroup (Object3D or Bone) and preserve GLB materials
         headBone = null;
@@ -397,6 +444,17 @@ import { GLTFLoader } from './libs/GLTFLoader.js';
             if (child.isMesh) {
                 child.castShadow = false;
                 child.receiveShadow = false;
+
+                if (
+                    child.morphTargetDictionary &&
+                    child.morphTargetDictionary.Blink !== undefined &&
+                    Array.isArray(child.morphTargetInfluences)
+                ) {
+                    blinkMorphMeshes.push({
+                        mesh: child,
+                        index: child.morphTargetDictionary.Blink
+                    });
+                }
 
                 const geom = child.geometry;
                 if (geom) {
@@ -439,40 +497,64 @@ import { GLTFLoader } from './libs/GLTFLoader.js';
                     }
                 }
 
-                const existingMat = !Array.isArray(child.material) ? child.material : null;
-                const hasValidGltfMat = Boolean(existingMat && (existingMat.map || existingMat.name));
+                const mats = Array.isArray(child.material)
+                    ? child.material
+                    : (child.material ? [child.material] : []);
+                const hasValidGltfMat = mats.length > 0 && mats.some((m) => Boolean(m && (m.map || m.name)));
                 const isFaceSubmesh = /HeadFace|FaceFront/i.test(child.name);
-                const isFurSubmesh = /HeadFace|FaceFront|HeadEars/i.test(child.name);
 
                 if (hasValidGltfMat) {
-                    if (existingMat.map) {
-                        existingMat.map.flipY = false;
-                        configureSmoothTexture(existingMat.map, true);
-                    }
-                    if (existingMat.normalMap) {
-                        existingMat.normalMap.flipY = false;
-                        configureSmoothTexture(existingMat.normalMap, false);
-                    }
-                    if (existingMat.roughnessMap) {
-                        existingMat.roughnessMap.flipY = false;
-                        configureSmoothTexture(existingMat.roughnessMap, false);
-                    }
-                    if (existingMat.metalnessMap && existingMat.metalnessMap !== existingMat.roughnessMap) {
-                        existingMat.metalnessMap.flipY = false;
-                        configureSmoothTexture(existingMat.metalnessMap, false);
-                    }
-                    if (isFurSubmesh) {
-                        existingMat.emissive = new THREE.Color(0x161926);
-                        existingMat.emissiveMap = existingMat.map || mascotColorTexGltf;
-                        existingMat.emissiveIntensity = 0.08;
-                    }
-                    if (isFaceSubmesh) {
-                        if (existingMat.map) {
-                            existingMat.map.wrapS = THREE.RepeatWrapping;
-                            existingMat.map.wrapT = THREE.ClampToEdgeWrapping;
-                            mascotOpenFaceTex = existingMat.map;
+                    const isHighSpecMesh = /HeadCornea|HeadEyes|BodySuitMetal|BodySuitTie/i.test(child.name || '');
+                    const isSatinMesh = /HeadNose|BodySuitLapels|BodySuitShoes/i.test(child.name || '');
+                    const isCorneaMesh = /HeadCornea/i.test(child.name || '');
+
+                    mats.forEach((mat) => {
+                        if (!mat) return;
+                        if (mat.map) {
+                            mat.map.flipY = false;
+                            configureSmoothTexture(mat.map, true);
                         }
-                        attachBlinkShaderToMaterial(existingMat);
+                        if (mat.emissiveMap) {
+                            mat.emissiveMap.flipY = false;
+                            configureSmoothTexture(mat.emissiveMap, true);
+                        }
+                        if (mat.normalMap) {
+                            mat.normalMap.flipY = false;
+                            configureSmoothTexture(mat.normalMap, false);
+                        }
+                        if (mat.roughnessMap) {
+                            mat.roughnessMap.flipY = false;
+                            configureSmoothTexture(mat.roughnessMap, false);
+                        }
+                        if (mat.metalnessMap && mat.metalnessMap !== mat.roughnessMap) {
+                            mat.metalnessMap.flipY = false;
+                            configureSmoothTexture(mat.metalnessMap, false);
+                        }
+                        if (mat.aoMap) {
+                            mat.aoMap.flipY = false;
+                            configureSmoothTexture(mat.aoMap, false);
+                        }
+
+                        const matName = mat.name || '';
+                        const isHighSpecMat = isHighSpecMesh || /Mat_HeadCornea|Mat_HeadEyes|Mat_SuitMetal|Mat_SuitTie/i.test(matName);
+                        const isSatinMat = isSatinMesh || /Mat_HeadNose|Mat_SuitSatin|Mat_SuitShoes/i.test(matName);
+                        if ('envMapIntensity' in mat) {
+                            mat.envMapIntensity = isHighSpecMat ? 1.0 : (isSatinMat ? 0.58 : 0.48);
+                        }
+
+                        if (isCorneaMesh || /Mat_HeadCornea/i.test(matName)) {
+                            mat.transparent = true;
+                            mat.depthWrite = false;
+                            mat.side = THREE.FrontSide;
+                            child.renderOrder = 2;
+                            mat.needsUpdate = true;
+                        }
+                    });
+
+                    if (isFaceSubmesh) {
+                        mats.forEach((mat) => {
+                            if (mat) faceMatCandidates.push(mat);
+                        });
                         faceMeshes.push(child);
                         mascotMeshes.unshift(child);
                     } else {
@@ -491,6 +573,19 @@ import { GLTFLoader } from './libs/GLTFLoader.js';
                 }
             }
         });
+
+        hasMorphBlink = blinkMorphMeshes.length > 0;
+        if (!hasMorphBlink) {
+            for (let i = 0; i < faceMatCandidates.length; i++) {
+                const mat = faceMatCandidates[i];
+                if (mat.map) {
+                    mat.map.wrapS = THREE.RepeatWrapping;
+                    mat.map.wrapT = THREE.ClampToEdgeWrapping;
+                    if (!mascotOpenFaceTex) mascotOpenFaceTex = mat.map;
+                }
+                attachBlinkShaderToMaterial(mat);
+            }
+        }
 
         if (faceMeshes.length === 0 && mascotMeshes.length > 0) {
             faceMeshes.push(mascotMeshes[0]);
@@ -561,6 +656,8 @@ import { GLTFLoader } from './libs/GLTFLoader.js';
         headBone = null;
         headGroup = null;
         bodyGroup = null;
+        blinkMorphMeshes = [];
+        hasMorphBlink = false;
         mascotMeshes = [fallbackMesh];
         faceMeshes = [fallbackMesh];
         mascotGroup.add(fallbackMesh);
@@ -608,7 +705,9 @@ import { GLTFLoader } from './libs/GLTFLoader.js';
                     await renderer.compileAsync(scene, camera);
                 }
                 await yieldToMain();
-                loadHeadBlinkTexture();
+                if (!hasMorphBlink) {
+                    loadHeadBlinkTexture();
+                }
                 if (!isReducedMotion && isVisible) {
                     startLoop();
                 }
@@ -653,15 +752,15 @@ import { GLTFLoader } from './libs/GLTFLoader.js';
 
     const scheduleNextBlink = () => {
         if (blinkTimer) clearTimeout(blinkTimer);
-        if (isGltfMascot && !mascotBlinkTexGltf) return;
+        if (isGltfMascot && !hasMorphBlink && !mascotBlinkTexGltf) return;
         const delay = 3000 + Math.random() * 2000; // 3 - 5 seconds
         blinkTimer = setTimeout(() => {
-            if (!isVisible || isReducedMotion || faceMeshes.length === 0) {
+            if (!isVisible || isReducedMotion || (faceMeshes.length === 0 && blinkMorphMeshes.length === 0)) {
                 scheduleNextBlink();
                 return;
             }
             if (isGltfMascot) {
-                if (!mascotBlinkTexGltf) return;
+                if (!hasMorphBlink && !mascotBlinkTexGltf) return;
                 blinkAnimActive = true;
                 blinkAnimStart = performance.now();
                 return;
@@ -983,6 +1082,12 @@ import { GLTFLoader } from './libs/GLTFLoader.js';
         if (blinkRestoreTimer) clearTimeout(blinkRestoreTimer);
         blinkAnimActive = false;
         blinkUniforms.uBlink.value = 0.0;
+        for (let i = 0; i < blinkMorphMeshes.length; i++) {
+            const entry = blinkMorphMeshes[i];
+            if (entry.mesh && entry.mesh.morphTargetInfluences) {
+                entry.mesh.morphTargetInfluences[entry.index] = 0.0;
+            }
+        }
         if (!isGltfMascot) {
             applyMascotFaceTexture(getActiveOpenTexture());
         }
@@ -999,7 +1104,7 @@ import { GLTFLoader } from './libs/GLTFLoader.js';
         lastRenderTime = 0;
         clock.start();
         animationFrameId = requestAnimationFrame(animate);
-        if ((isGltfMascot && mascotBlinkTexGltf) || (!isGltfMascot && mascotBlinkTex)) {
+        if ((isGltfMascot && (hasMorphBlink || mascotBlinkTexGltf)) || (!isGltfMascot && mascotBlinkTex)) {
             scheduleNextBlink();
         }
     };
@@ -1069,21 +1174,33 @@ import { GLTFLoader } from './libs/GLTFLoader.js';
         const delta = Math.min(clock.getDelta(), 0.1);
         const time = clock.getElapsedTime();
 
-        // Smooth GPU blink curve: 70ms close -> 70ms hold -> 90ms open
+        // Smooth blink curve: 70ms close -> 70ms hold -> 90ms open
         if (blinkAnimActive) {
             const bElapsed = now - blinkAnimStart;
+            let blinkVal = 0.0;
             if (bElapsed < 70) {
                 const t = bElapsed / 70;
-                blinkUniforms.uBlink.value = t * t * (3 - 2 * t);
+                blinkVal = t * t * (3 - 2 * t);
             } else if (bElapsed < 140) {
-                blinkUniforms.uBlink.value = 1.0;
+                blinkVal = 1.0;
             } else if (bElapsed < 230) {
                 const t = (bElapsed - 140) / 90;
-                blinkUniforms.uBlink.value = 1.0 - t * t * (3 - 2 * t);
+                blinkVal = 1.0 - t * t * (3 - 2 * t);
             } else {
-                blinkUniforms.uBlink.value = 0.0;
+                blinkVal = 0.0;
                 blinkAnimActive = false;
                 scheduleNextBlink();
+            }
+
+            if (hasMorphBlink) {
+                for (let i = 0; i < blinkMorphMeshes.length; i++) {
+                    const entry = blinkMorphMeshes[i];
+                    if (entry.mesh && entry.mesh.morphTargetInfluences) {
+                        entry.mesh.morphTargetInfluences[entry.index] = blinkVal;
+                    }
+                }
+            } else {
+                blinkUniforms.uBlink.value = blinkVal;
             }
         }
 
@@ -1094,7 +1211,7 @@ import { GLTFLoader } from './libs/GLTFLoader.js';
 
         // Delta-normalized smooth two-way scale damping
         if (Math.abs(currentScale - targetScale) > 0.0005) {
-            currentScale = damp(currentScale, targetScale, 5.0, delta);
+            currentScale = damp(currentScale, targetScale, 8.5, delta);
             mascotGroup.scale.setScalar(currentScale);
         }
 
